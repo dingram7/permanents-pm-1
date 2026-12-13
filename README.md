@@ -1,5 +1,5 @@
 # permanents-pm-1
-Proofs of some problems left open in my Ph.D. thesis. Right now I'm just uploading drafts for the sake of visibility, but I do plan to write these results up properly and submit to arXiv within the next day or two.
+Proofs of some problems left open in my Ph.D. thesis. Right now I'm just uploading drafts for the sake of visibility, but I do plan to write these results up properly and submit to arXiv soon.
 
 Proof of the Rademacher case of the permanent anticoncentration conjecture:
 
