@@ -1,0 +1,1411 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1.05in]{geometry}
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}
+\setlength{\emergencystretch}{1em}
+\IfFileExists{xcolor.sty}{\usepackage{xcolor}}{\usepackage{color}}
+\definecolor{paperlink}{rgb}{0,0,0.447}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linktoc=all,
+  linkcolor=paperlink,citecolor=paperlink,urlcolor=paperlink,pdfstartview=Fit,
+  pdftitle={The permanent of a random sign matrix: anticoncentration and range}}
+\IfFileExists{enumitem.sty}{%
+  \usepackage{enumitem}
+  \setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.35em}
+  \setlist[enumerate]{leftmargin=2.25em,itemsep=0.25em,topsep=0.35em}}{}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small The permanent of a random sign matrix}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{1}
+\date{}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ran}{\mathcal R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cC}{\mathcal C}
+
+\title{The permanent of a random sign matrix:\\ anticoncentration and range}
+% Author block: to be completed.
+\author{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $A_n$ be an $n\times n$ random matrix whose entries are independent and uniformly distributed on $\{-1,1\}$. We prove that there are absolute constants $c,\alpha>0$ and $C$ such that
+\begin{equation*}
+ \sup_{z\in\R}\Prob\bigl(\abs{\per A_n-z}\le u\sqrt{n!}\bigr)\le Cn^Cu^\alpha+Ce^{-cn}
+\end{equation*}
+for all $n\ge1$ and $u\ge0$. The Permanent Anti-Concentration Conjecture of Aaronson and Arkhipov asserts a bound of this type, without the second term, for matrices with complex Gaussian entries, and a proof was recently given in a preprint of Koehler and Leung. Our theorem is its analogue for sign matrices, where the exponentially small term accounts for the atoms of the distribution; the earlier results for sign matrices concern the atoms, or intervals shorter than $e^{-Cn}\sqrt{n!}$. The theorem implies that $\log\abs{\per A_n}=\frac12\log n!+O(\log n)$ outside an event of probability $O(n^{-A})$, for every fixed~$A$. The proof combines the recursive method of Hunter, Kwan and Sauermann for point probabilities of the permanent with a one-sided comparison between sign matrices and Gaussian matrices, for which the Gaussian case is supplied by the work of Koehler and Leung. We also give two combinatorial descriptions of the number of distinct permanents of $n\times n$ sign matrices: it is the number of distinct weights of a binary code of length~$n!$ spanned by $n^2$ explicit words, and it is the first order at which a Hankel determinant built from counts of tuples of permutations vanishes. We report this number for $n\le12$, and we discuss the conjecture of Kr\"auter on the smallest positive permanent of a sign matrix.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+The \emph{permanent} of an $n\times n$ matrix $A=(A_{ij})$ is
+\begin{equation*}
+ \per A=\sum_{\pi\in S_n}\prod_{i=1}^nA_{i,\pi(i)}\,,
+\end{equation*}
+where $S_n$ is the group of permutations of $[n]=\{1,\ldots,n\}$. A \emph{sign matrix} is a matrix with entries in $\{-1,1\}$. Throughout the paper, $A_n$ denotes a random $n\times n$ sign matrix with independent entries, each uniformly distributed on $\{-1,1\}$. Since distinct entries of~$A_n$ are independent with mean zero, expanding the square gives $\E(\per A_n)^2=n!$, so that $\sqrt{n!}$ is the natural scale of~$\per A_n$.
+
+This paper has two parts. The first shows that $\per A_n$ is unlikely to fall in any given interval whose length is much smaller than~$\sqrt{n!}$. The second concerns the set of values of the permanent on sign matrices, and in particular the number of these values.
+
+\subsection{Anticoncentration}
+
+Aaronson and Arkhipov~\cite{AA13} based their analysis of the hardness of approximate BosonSampling on two conjectures about the permanent of an $n\times n$ matrix~$G_n$ with independent standard complex Gaussian entries. One of them concerns the hardness of approximating $\per G_n$ for most matrices; see~\cite{BDFH25} for recent results on it. The other one, the \emph{Permanent Anti-Concentration Conjecture} \cite[Conjecture~1.6]{AA13}, asserts that there is a polynomial~$p$ such that for all $n\ge1$ and $\delta>0$,
+\begin{equation}\label{eq:pacc}
+ \Prob\Bigl(\abs{\per G_n}<\frac{\sqrt{n!}}{p(n,1/\delta)}\Bigr)<\delta\,.
+\end{equation}
+Since $\E\abs{\per G_n}^2=n!$, the conjecture says that $\abs{\per G_n}$ is rarely smaller than its root mean square by more than a polynomial factor. An equivalent formulation, given in \cite[Section~8]{AA13}, is that there are constants $C$, $D$ and $\beta>0$ such that for all $n$ and $\varepsilon>0$,
+\begin{equation}\label{eq:pacc2}
+ \Prob\bigl(\abs{\per G_n}<\varepsilon\sqrt{n!}\bigr)<Cn^D\varepsilon^\beta\,.
+\end{equation}
+
+\paragraph{Earlier results.}
+In support of~\eqref{eq:pacc}, Aaronson and Arkhipov proved the corresponding statement for the determinant, and they deduced from the fourth moment of~$\per G_n$ that $\Prob(\abs{\per G_n}^2\ge\alpha\,n!)>(1-\alpha)^2/(n+1)$ for $0<\alpha<1$ \cite[Theorem~8.6]{AA13}; for moments and numerical data see also~\cite{Nez21,LM22}. As the closest known result they quoted a theorem of Tao and Vu~\cite{TV09} on sign matrices: there is an absolute constant $c>0$ such that for every $\varepsilon>0$ and all sufficiently large~$n$,
+\begin{equation}\label{eq:tv}
+ \Prob\bigl(\abs{\per A_n}\ge n^{(1/2-\varepsilon)n}\bigr)\ge1-n^{-c}\,;
+\end{equation}
+an earlier note of the same authors~\cite{TV08} shows that $\sup_z\Prob(\per A_n=z)\to0$ as $n\to\infty$. Together with $\E(\per A_n)^2=n!$, the bound~\eqref{eq:tv} gives $\abs{\per A_n}=n^{(1/2+o(1))n}$ with probability $1-o(1)$. Aaronson and Arkhipov pointed out that~\eqref{eq:tv} differs from~\eqref{eq:pacc} in three respects \cite[Section~8]{AA13}: the threshold is smaller than~$\sqrt{n!}$ by a factor $n^{(\varepsilon-o(1))n}$, where a polynomial factor is required; the probability of the exceptional event is bounded by a fixed power of~$1/n$, where an arbitrary power is required; and the entries are signs, where Gaussian entries are required.
+
+Aaronson and Arkhipov add that the last two differences appear to offset each other: they report a remark of Tao~\cite{Tao10} that the method of~\cite{TV09}, applied to Gaussian matrices, should give~\eqref{eq:tv} with an arbitrary power of~$1/n$ in place of~$n^{-c}$. In the same answer Tao names the dependence between the permanents of overlapping minors as the main obstacle to a better threshold. For complex Gaussian matrices a bound of the form~\eqref{eq:tv} is proved in~\cite{MCLY26}. Kwan and Sauermann~\cite{KS22} proved an analogous result for symmetric sign matrices. Tao and Vu remarked that the lower bound in~\eqref{eq:tv} can probably be improved to $n^{n/2}e^{-\Theta(n)}$, and this is the main theorem of a recent preprint of Chen~\cite{Che26}: there are absolute constants $C,c>0$ such that $\Prob(\abs{\per A_n}\ge e^{-Cn}\sqrt{n!})\ge1-n^{-c}$ for all sufficiently large~$n$.
+
+In a different direction, Hunter, Kwan and Sauermann~\cite{HKS} proved that the point probabilities of~$\per A_n$ are exponentially small,
+\begin{equation}\label{eq:hks}
+ \sup_{z\in\R}\Prob\bigl(\per A_n=z\bigr)\le e^{-cn}\,,
+\end{equation}
+by a recursive method that also applies to matrices with general independent entries; see~\cite{HKSff,SYZ26} for matrices over finite fields. They remark, without carrying out the details, that their scheme can be combined with the growth step of the proof of~\eqref{eq:tv} in~\cite{TV09} to give an exponentially small bound for the probability that $\per A_n$ lies within $n^{(1/2-\varepsilon)n}$ of a given point. They describe the conjecture~\eqref{eq:pacc} as seemingly well outside the reach of the techniques available at the time, the critical obstacle being that these techniques are not sensitive enough to small differences in the permanent \cite[Section~1.4]{HKS}.
+
+For Gaussian matrices the conjecture has since been proved by Koehler and Leung, in the preprint~\cite{KL}, in the form
+\begin{equation}\label{eq:kl}
+ \sup_{z\in\mathbb C}\Prob\bigl(\abs{\per G_n-z}\le u\sqrt{n!}\bigr)\le Cnu^2\qquad(u>0)\,,
+\end{equation}
+together with the bound $Cn^{3/4}u$ for matrices with real Gaussian entries and a corresponding bound for quaternionic entries. Their proof is an induction on the cofactor expansion along a Gaussian row, in which the squared permanent is compared with the squared determinant in the Laplace-transform order \cite[Theorems~1.5 and~3.6]{KL}; in this order, $U\le V$ means that $\E e^{-sU}\ge\E e^{-sV}$ for all $s\ge0$. The same paper extends the bound to $\per(Z+G_n)$ for an arbitrary random matrix~$Z$ independent of~$G_n$ \cite[Theorem~4.1]{KL}, and, for $z=0$, to matrices with independent isotropic rows whose squared one-dimensional projections dominate those of a Gaussian row in the Laplace-transform order, for example rows uniformly distributed on a sphere \cite[Theorem~C.1 and Proposition~C.2]{KL}. Neither extension covers sign matrices. A sum of a Gaussian variable and an independent random variable has a density, and the hypothesis of \cite[Theorem~C.1]{KL} implies, on letting $s\to\infty$, that no nonzero linear form of a row vanishes with positive probability, whereas the sum of two entries of a sign row vanishes with probability~$\frac12$. Bounds of the same kind for hafnians of Gaussian matrices were obtained subsequently in~\cite{Pan26,Zha26a,Zha26b}.
+
+General anticoncentration inequalities for polynomials do not reach the regime of~\eqref{eq:pacc}. For a polynomial~$P$ of degree~$d$ in independent Gaussian variables, the inequality of Carbery and Wright \cite[Theorem~8]{CW01}, in the form quoted in \cite[Theorem~1.4]{MNV16}, states that $\Prob\bigl(\abs P\le\varepsilon(\operatorname{Var}P)^{1/2}\bigr)\le Bd\,\varepsilon^{1/d}$ with an absolute constant~$B$. The permanent of an $n\times n$ real Gaussian matrix has degree~$n$ and variance~$n!$, so this gives the bound $Bnu^{1/n}$ for the probability that its absolute value is at most $u\sqrt{n!}$, which is nontrivial only for $u<(Bn)^{-n}$. For polynomials of degree~$d$ in independent signs, the bounds of \cite[Theorem~1.6]{MNV16} are expressed through the largest number~$r$ of pairwise disjoint monomials with coefficients of absolute value at least one, and they are nontrivial for~$d$ up to $c\log r/\log\log r$, as noted there; the permanent of an $n\times n$ matrix has degree~$n$ and at most~$n$ pairwise disjoint monomials.
+
+\paragraph{The main result.}
+Our main result is the analogue of~\eqref{eq:pacc} and~\eqref{eq:kl} for sign matrices.
+
+\begin{theorem}\label{thm:main}
+There exist absolute constants $c,\alpha>0$ and $C\ge1$ such that for all $n\ge1$ and $u\ge0$,
+\begin{equation}\label{eq:main}
+ \sup_{z\in\R}\Prob\bigl(\abs{\per A_n-z}\le u\sqrt{n!}\bigr)\le Cn^Cu^\alpha+Ce^{-cn}\,.
+\end{equation}
+\end{theorem}
+
+For $u=0$ this is the bound~\eqref{eq:hks}, up to the values of the constants. For $u>0$ the first term on the right of~\eqref{eq:main} is small as soon as $u$ is smaller than a fixed negative power of~$n$, which is the regime of the conjecture~\eqref{eq:pacc}. Apart from the term $Ce^{-cn}$, the bound~\eqref{eq:main} with $z=0$ has the form~\eqref{eq:pacc2}.
+
+\begin{corollary}\label{cor:pacc}
+There exist a polynomial~$p$ in two variables and absolute constants $c>0$ and $C\ge1$ such that for all $n\ge1$ and all~$\delta$ with $2Ce^{-cn}\le\delta<1$,
+\begin{equation*}
+ \Prob\Bigl(\abs{\per A_n}<\frac{\sqrt{n!}}{p(n,1/\delta)}\Bigr)<\delta\,.
+\end{equation*}
+\end{corollary}
+
+Some restriction on~$\delta$ is necessary in Corollary~\ref{cor:pacc}, because the distribution of~$\per A_n$ has atoms. For example, if $n$ is even, the sign matrix whose first row contains $n/2$ entries equal to~$-1$ and whose other rows consist of ones has permanent zero, so that $\Prob(\per A_n=0)\ge2^{-n^2}$. The term $Ce^{-cn}$ in~\eqref{eq:main} bounds these atoms. Vu has conjectured that they are much smaller; see Section~\ref{sec:remarks}.
+
+Theorem~\ref{thm:main} also sharpens the asymptotics of Tao and Vu. In the following statement we use the convention $\log0=-\infty$.
+
+\begin{corollary}\label{cor:log}
+For every $A>0$ there is a constant $K=K(A)$ such that for all $n\ge2$,
+\begin{equation*}
+ \Prob\Bigl(\,\Bigl\lvert\log\abs{\per A_n}-\tfrac12\log n!\Bigr\rvert>K\log n\Bigr)\le Kn^{-A}\,.
+\end{equation*}
+Consequently, $\log\abs{\per A_n}=\frac12n\log n-\frac12n+O_A(\log n)$ outside an event of probability at most $Kn^{-A}$.
+\end{corollary}
+
+For Gaussian matrices, \cite[Corollary~1.2]{KL} states that $\log\abs{\per G_n}-\frac12\log n!$ is of order $\log n$ in probability, and the proof given there yields polynomial tail bounds of the same form as in Corollary~\ref{cor:log}.
+
+\paragraph{Comparison.}
+Table~\ref{tab:compare} lists the bounds discussed above in a common form, with all scales measured relative to~$\sqrt{n!}$.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\hline
+Reference & Entries & Bound\\
+\hline
+\cite{TV09} & signs & $\Prob\bigl(\abs{\per A_n}\le n^{-\varepsilon n}\sqrt{n!}\bigr)\le n^{-c}$\\
+\cite{Che26} & signs & $\Prob\bigl(\abs{\per A_n}\le e^{-Cn}\sqrt{n!}\bigr)\le n^{-c}$\\
+\cite{HKS} & signs & $\sup_z\Prob\bigl(\per A_n=z\bigr)\le e^{-cn}$\\
+\cite{MCLY26} & complex Gaussian & $\Prob\bigl(\abs{\per G_n}\le n^{-\varepsilon n}\sqrt{n!}\bigr)\le Cn^{-c}$\\
+\cite{KL} & complex Gaussian & $\sup_z\Prob\bigl(\abs{\per G_n-z}\le u\sqrt{n!}\bigr)\le Cnu^2$\\
+Theorem~\ref{thm:main} & signs & $\sup_z\Prob\bigl(\abs{\per A_n-z}\le u\sqrt{n!}\bigr)\le Cn^Cu^\alpha+Ce^{-cn}$\\
+\hline
+\end{tabular}
+\caption{Anticoncentration bounds for the permanent of an $n\times n$ random matrix. In the first, second and fourth rows $n$ is sufficiently large, and $\varepsilon>0$ is arbitrary. The bound of~\cite{HKS} holds for general independent entries, and~\cite{KL} also treats real and quaternionic Gaussian entries and additive perturbations of Gaussian matrices.}\label{tab:compare}
+\end{table}
+
+Theorem~\ref{thm:main} is related to these results as follows.
+
+First, it concerns sign matrices. The conjecture~\eqref{eq:pacc} itself is a statement about complex Gaussian matrices, and it follows from the bound~\eqref{eq:kl} of Koehler and Leung. Theorem~\ref{thm:main} does not imply~\eqref{eq:kl}, and it is not a formal consequence of~\eqref{eq:kl} either: the real case of~\eqref{eq:kl} is one input of our proof, and the other arguments, in Sections~\ref{sec:linear}--\ref{sec:completion}, concern sign rows. Theorem~\ref{thm:main} has no direct consequence for BosonSampling, where Gaussian matrices arise as submatrices of random unitary matrices~\cite{AA13}. In the terms of the comparison made in~\cite{AA13}, Theorem~\ref{thm:main} removes the first two of the three differences between~\eqref{eq:tv} and~\eqref{eq:pacc}, in the setting of sign matrices in which~\eqref{eq:tv} was proved.
+
+Second, for sign matrices the earlier bounds apply to the atoms~\cite{HKS} or to scales $u\le e^{-Cn}$ \cite{TV09,Che26}, and at these scales the bounds of~\cite{TV09,Che26} for the probability are fixed powers of~$1/n$. The remark of~\cite{HKS} quoted above concerns scales of the form $u=n^{-\varepsilon n}$. We are not aware of earlier bounds for sign matrices at the scales $e^{-Cn}<u<n^{-C}$, which are the scales of~\eqref{eq:pacc}. In particular, Corollary~\ref{cor:log} improves the theorem of~\cite{Che26} both in the threshold, from $e^{-Cn}\sqrt{n!}$ to $n^{-K}\sqrt{n!}$, and in the probability of the exceptional event, from $n^{-c}$ to $Kn^{-A}$ with $A$ arbitrary.
+
+Third, Theorem~\ref{thm:main} is weaker in form than~\eqref{eq:kl}. The exponent~$\alpha$ is a small constant that we do not compute, where~\eqref{eq:kl} has the exponent two, and the term $Ce^{-cn}$ has no counterpart in~\eqref{eq:kl}. As explained after Corollary~\ref{cor:pacc}, a term of this kind is necessary for sign matrices.
+
+Finally, the proof of Theorem~\ref{thm:main} uses ideas of both~\cite{HKS} and~\cite{KL}. The recursion over the rows of the matrix and the relative bounds for sums of independent random variables come from~\cite{HKS}. The only information about Gaussian matrices that we use is a bound for the negative moments of~$\abs{\per G_n}$ for real Gaussian matrices (Lemma~\ref{lem:gauss}), which is a consequence of the real case of~\eqref{eq:kl}. The new ingredients are a form of the recursion of~\cite{HKS} that keeps track of the length of the interval, and a one-sided replacement of sign rows by Gaussian rows; they are described in Section~\ref{subsec:outline}.
+
+\subsection{The number of distinct permanents}
+
+Let $F_n$ be the set of permanents of all $n\times n$ sign matrices, and let $a_n=\abs{F_n}$. Wang~\cite{Wan74} posed several problems about the permanents of sign matrices, among them the question for which~$n$ the set~$F_n$ contains zero; see~\cite{Wan05} and the survey~\cite{CWan05}. For matrices with entries in~$\{0,1\}$ the analogous set contains all integers from $0$ to~$2^{n-1}$, by a theorem of Brualdi and Newman \cite[Corollary~2.2]{BN65}; see also~\cite{GT18}. For sign matrices less is known. Kr\"auter~\cite{Kra93} showed that $a_n\ge n+1$; see \cite[Section~1.2]{HKS}. Ingram and Razborov~\cite{IR} proved that $a_n\ge\exp\bigl(c(\log n)^2/\log\log n\bigr)$ and posed the problem of showing that $a_n$ grows exponentially \cite[Problem~1]{IR}. This problem was solved by Hunter, Kwan and Sauermann: since a random variable with point probabilities at most~$q$ takes at least $1/q$ values, the bound~\eqref{eq:hks} gives $a_n\ge e^{cn}$ \cite[Corollary~1.3]{HKS}. In the other direction, all elements of~$F_n$ have absolute value at most~$n!$, and by a theorem of Kr\"auter and Seifter~\cite{KS83} they are divisible by $2^{\,n-\lfloor\log_2(n+1)\rfloor}$. In fact they lie in a single residue class modulo $2^{\,n-\lfloor\log_2n\rfloor}$, which gives $a_n\le2\,n!/2^{\,n-\lfloor\log_2n\rfloor}+1$ (Lemma~\ref{lem:grid}). We do not know the order of magnitude of~$\log a_n$. Kr\"auter conjectured that the power of two in the theorem of~\cite{KS83} is itself the permanent of an $n\times n$ sign matrix, for every~$n$; we recall this conjecture and its status in Section~\ref{sec:remarks} (Conjecture~\ref{conj:krauter}).
+
+We give two exact descriptions of~$a_n$. The first identifies the law of~$\per A_n$ with the weight distribution of a binary linear code, and the second expresses~$a_n$ through numbers that count tuples of permutations. Let $\F_2$ be the field with two elements. The \emph{weight} $\wt(w)$ of a function $w\colon S_n\to\F_2$ is the number of permutations~$\pi$ with $w(\pi)=1$.
+
+\begin{theorem}\label{thm:range}
+Let $n\ge1$.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item Let $\cC_n$ be the linear subspace of~$\F_2^{S_n}$ spanned by the $n^2$ indicator functions of the sets $\{\pi\in S_n:\pi(i)=j\}$, $1\le i,j\le n$. Then for every integer~$k$,
+\begin{equation*}
+ \Prob\bigl(\per A_n=n!-2k\bigr)=\frac{\abs{\{w\in\cC_n:\wt(w)=k\}}}{\abs{\cC_n}}\,.
+\end{equation*}
+In particular $F_n=\{n!-2\wt(w):w\in\cC_n\}$, and $a_n$ is the number of distinct weights of the elements of~$\cC_n$.
+\item Let $m_0=1$, and for $k\ge1$ let $m_k$ be the number of $k$-tuples $(\pi_1,\ldots,\pi_k)$ of permutations in~$S_n$ such that the sum of the permutation matrices of $\pi_1,\ldots,\pi_k$ has only even entries. Then
+\begin{equation*}
+ a_n=\min\Bigl\{r\ge1:\det\bigl(m_{i+j}\bigr)_{0\le i,j\le r}=0\Bigr\}\,.
+\end{equation*}
+\end{enumerate}
+\end{theorem}
+
+The code~$\cC_n$ has length~$n!$ and dimension $(n-1)^2+1$ (Remark~\ref{rem:dimension}). The numbers~$m_k$ are the moments of~$\per A_n$, and part~(ii) is an instance of the elementary fact that the number of points in the support of a finitely supported measure on the line is the rank of its Hankel moment matrices; a proof is included in Section~\ref{sec:range}. Both parts hold more generally when an arbitrary set of entries is fixed to be one (Propositions~\ref{prop:code} and~\ref{prop:hankel}). In Section~\ref{sec:range} we also list the values of~$a_n$ for $n\le12$, obtained by computer enumeration (Table~\ref{tab:an}), and we deduce from Theorem~\ref{thm:main} that $F_n$ contains exponentially many elements whose pairwise distances exceed $e^{-n}\sqrt{n!}$ (Corollary~\ref{cor:separated}).
+
+\subsection{Outline of the proof of Theorem~\ref{thm:main}}\label{subsec:outline}
+
+The permanent is a multilinear function of the rows of the matrix. We write $\per A_n/\sqrt{n!}=P_n[\xi_1,\ldots,\xi_n]$, where $\xi_1,\ldots,\xi_n$ are the rows of~$A_n$ and $P_n$ is a symmetric tensor of order~$n$ and norm one whose entries with a repeated index vanish. After the first $n-d$ rows have been exposed, there remains a random tensor~$T_d$ of order~$d$, whose entries are normalized permanents of submatrices of the exposed rows, and the permanent is the value of the multilinear form~$T_d$ at the last $d$ rows. Theorem~\ref{thm:main} follows from two estimates. The \emph{rectangular estimate} (Proposition~\ref{prop:rect}) states that the norm of~$T_d$ is rarely small: $\Prob(\norm{T_d}\le h)\le Cn^C(h^p+e^{-bd})$. The \emph{completion estimate} (Proposition~\ref{prop:completion}) is a small ball bound for an arbitrary deterministic tensor~$T$ of order~$d$ and norm one in the same class, evaluated at $d$ independent sign rows:
+\begin{equation*}
+ \sup_{z\in\R}\Prob\bigl(\abs{T[\xi_1,\ldots,\xi_d]-z}\le h\bigr)\le Be^{-kd}+D^dh^a\,.
+\end{equation*}
+The factor~$D^d$ cannot be avoided for general tensors (Example~\ref{ex:product}). We therefore apply the completion estimate only to the last $d\approx\log(1/u)$ rows, for which $D^d$ is a small power of~$1/u$.
+
+Both estimates rest on the analysis of a single contraction $T\mapsto T[x]$ of a tensor with a random row~$x$, which is a linear map applied to~$x$. Section~\ref{sec:linear} contains the necessary small ball estimates for linear images of a random row. The main one is a relative bound in the spirit of~\cite{HKS}: it compares the small ball probability of~$Ax$, for a sign row~$x$, with a Gaussian average over the image of a much sparser random row, and it gains a factor that is exponentially small in the number of large singular values of~$A$. In Section~\ref{sec:one} we show that for a symmetric tensor of order~$s$ vanishing on the diagonals, the map $x\mapsto T[x]$ has either many columns of moderate length or large rank at the relevant scale. As a consequence, one contraction either retains the norm up to a factor with polynomial tails, or gains a factor $e^{-bs}$ (Lemma~\ref{lem:one} and Corollary~\ref{cor:one}).
+
+The completion estimate is proved in Section~\ref{sec:completion} by induction on the order, following the recursive scheme of~\cite{HKS}. When a contraction loses much of the norm, Corollary~\ref{cor:one} provides the factor $e^{-bs}$ and replaces the sign row by a sparse row. By the symmetry of the tensor this sparse row can be contracted first, and the induction hypothesis applies to the remaining sign rows. The setting of~\cite{HKS} is that of point probabilities, whereas here every estimate has to keep track of a width~$h$; this affects both the relative bounds and the form of the recursion.
+
+The rectangular estimate is proved in Section~\ref{sec:rect} by replacing the sign rows with Gaussian rows one at a time, in the manner of Lindeberg, for the test function $F_h(v)=(1+\norm v^2/h^2)^{-p/2}$. Only one direction of the comparison is needed, and it is the favourable one: because the fourth cumulant of a random sign is negative, replacing a sign row by a Gaussian row can only increase the expectation of~$F_h$, up to an error that is exponentially small in~$d$, provided that the tensor being contracted has no dominant direction (Lemma~\ref{lem:replace}). Tensors with a dominant direction are rare, by a comparison of fourth moments (Lemmas~\ref{lem:fourth} and~\ref{lem:dominant}). Once all rows are Gaussian, the required bound follows from the negative moments of the permanent of a Gaussian matrix, which are controlled by the theorem of Koehler and Leung~\cite{KL}. Appendix~\ref{app:gauss} contains a short proof of this input, following their argument, so that the proof of Theorem~\ref{thm:main} is self-contained apart from the Gaussian concentration inequality used in Section~\ref{sec:linear}.
+
+\subsection{Organization and conventions}
+
+Section~\ref{sec:tensors} introduces the tensor notation, states the two main estimates and derives Theorem~\ref{thm:main} and its corollaries from them. Sections~\ref{sec:linear} and~\ref{sec:one} contain the estimates for one contraction. The rectangular estimate is proved in Section~\ref{sec:rect} and the completion estimate in Section~\ref{sec:completion}. Section~\ref{sec:range} is devoted to the number of distinct permanents and can be read independently of Sections~\ref{sec:tensors}--\ref{sec:completion}. Section~\ref{sec:remarks} contains concluding remarks and open problems, among them the conjecture of Kr\"auter on the smallest positive permanent.
+
+We write $[N]=\{1,\ldots,N\}$, $\one_{\mathcal E}$ for the indicator of an event~$\mathcal E$, $e_1,\ldots,e_N$ for the standard basis of~$\R^N$, and $\langle\cdot,\cdot\rangle$ and $\norm{\cdot}$ for the Euclidean inner product and norm. Logarithms are natural unless the base is indicated. The letters $C$ and~$c$, with or without primes or subscripts, denote positive constants whose values may change from one occurrence to the next. A constant is \emph{absolute} if it does not depend on any parameter; other dependences are indicated explicitly.
+
+\section{Tensors and the two main estimates}\label{sec:tensors}
+
+The permanent is a multilinear function of the rows of a matrix. We expose the rows one at a time and record its dependence on the rows not yet exposed as a tensor. This section fixes the notation, states the two estimates on which Theorem~\ref{thm:main} rests, and derives the theorem and its corollaries from them.
+
+\subsection{Tensors and contractions}\label{subsec:tensors}
+
+Let $N\ge1$ and write $[N]=\{1,\ldots,N\}$. For $s\ge0$, a \emph{tensor of order~$s$} on~$\R^N$ is a real array $T=(T_{i_1\cdots i_s})$ indexed by~$[N]^s$; a tensor of order zero is a real number. We use the Euclidean norm over ordered tuples,
+\begin{equation*}
+ \norm{T}=\Bigl(\sum_{(i_1,\ldots,i_s)\in[N]^s}T_{i_1\cdots i_s}^2\Bigr)^{1/2}\,,
+\end{equation*}
+so that the norm of a tensor of order zero is its absolute value. We write $\cT_s(N)$ for the space of tensors of order~$s$ on~$\R^N$ that are symmetric under permutations of the $s$~indices and vanish on the diagonals, that is, $T_{i_1\cdots i_s}=0$ whenever two of the indices coincide. Thus $\cT_0(N)=\R$ and $\cT_1(N)=\R^N$.
+
+For a tensor~$T$ of order $s\ge1$ and $x\in\R^N$, the \emph{contraction} $T[x]$ is the tensor of order~$s-1$ with entries
+\begin{equation*}
+ (T[x])_{i_2\cdots i_s}=\sum_{j=1}^N x_j\,T_{j\,i_2\cdots i_s}\,,
+\end{equation*}
+and $T[x_1,\ldots,x_j]=T[x_1][x_2]\cdots[x_j]$ denotes repeated contraction. If $T\in\cT_s(N)$, then $T[x]\in\cT_{s-1}(N)$, and $T[x_1,\ldots,x_j]$ does not depend on the order of $x_1,\ldots,x_j$. If $x$ is a random vector in~$\R^N$ with $\E xx^{\top}=I$, then expanding the square gives, for every tensor~$T$ of order $s\ge1$,
+\begin{equation}\label{eq:isotropy}
+ \E\norm{T[x]}^2=\norm{T}^2\,.
+\end{equation}
+
+A \emph{row with law~$\mu$} is a random vector with independent entries of law~$\mu$; its dimension is always that of the tensor or linear map to which it is applied. A \emph{sign row} has entries uniform on~$\{-1,1\}$ and a \emph{Gaussian row} has standard Gaussian entries. Both satisfy the hypothesis of~\eqref{eq:isotropy}.
+
+\paragraph{The permanent as a tensor.}
+Let $P_n\in\cT_n(n)$ be the tensor whose entry $(P_n)_{i_1\cdots i_n}$ equals $1/\sqrt{n!}$ if $(i_1,\ldots,i_n)$ is a permutation of~$[n]$ and zero otherwise. Then $\norm{P_n}=1$, and for a matrix~$A$ with rows $x_1,\ldots,x_n\in\R^n$,
+\begin{equation}\label{eq:per-tensor}
+ P_n[x_1,\ldots,x_n]=\frac{1}{\sqrt{n!}}\sum_{\pi\in S_n}\prod_{i=1}^n (x_i)_{\pi(i)}=\frac{\per A}{\sqrt{n!}}\,.
+\end{equation}
+Let $\xi_1,\ldots,\xi_n$ be the rows of the random sign matrix~$A_n$; they are independent sign rows. For $0\le d\le n$ put
+\begin{equation*}
+ T_d=P_n[\xi_1,\ldots,\xi_{n-d}]\in\cT_d(n)\,.
+\end{equation*}
+The tensor~$T_d$ depends only on the first $n-d$ rows. For distinct $j_1,\ldots,j_d$, its entry $(T_d)_{j_1\cdots j_d}$ is $1/\sqrt{n!}$ times the permanent of the $(n-d)\times(n-d)$ submatrix of~$A_n$ on the first $n-d$ rows and the columns outside $\{j_1,\ldots,j_d\}$, where the permanent of the empty matrix is one. Consequently
+\begin{equation}\label{eq:Td-norm}
+ \norm{T_d}^2=\frac{d!}{n!}\sum_{S\subseteq[n],\ \abs S=n-d}\bigl(\per A_n[n-d;S]\bigr)^2\,,
+\end{equation}
+where $A_n[k;S]$ denotes the submatrix on the rows $1,\ldots,k$ and the columns in~$S$. By~\eqref{eq:isotropy}, $\E\norm{T_d}^2=1$ for every~$d$, and $\per A_n/\sqrt{n!}=T_d[\xi_{n-d+1},\ldots,\xi_n]$ by~\eqref{eq:per-tensor}.
+
+\subsection{The two estimates}
+
+The first estimate concerns the first $n-d$ rows. It states that the normalized sum of squared permanents in~\eqref{eq:Td-norm} is unlikely to be much smaller than its mean.
+
+\begin{proposition}[Rectangular estimate]\label{prop:rect}
+There exist absolute constants $p,b>0$ and $C\ge1$ such that, for all integers $1\le d\le n$ and all $h>0$,
+\begin{equation}\label{eq:rect}
+ \Prob\bigl(\norm{T_d}\le h\bigr)\le C n^C\bigl(h^p+e^{-bd}\bigr)\,.
+\end{equation}
+\end{proposition}
+
+The second estimate concerns the last $d$ rows and no longer refers to the permanent. It is a small ball bound for an arbitrary multilinear form of unit norm, evaluated on independent sign rows.
+
+\begin{proposition}[Completion estimate]\label{prop:completion}
+There exist absolute constants $a,k>0$ and $B,D\ge1$ such that the following holds. For all integers $d,N\ge1$, every $T\in\cT_d(N)$ with $\norm T=1$, independent sign rows $\xi_1,\ldots,\xi_d$, and every $h>0$,
+\begin{equation}\label{eq:completion}
+ \sup_{z\in\R}\Prob\bigl(\abs{T[\xi_1,\ldots,\xi_d]-z}\le h\bigr)\le B e^{-kd}+D^d h^a\,.
+\end{equation}
+\end{proposition}
+
+The two terms on the right of~\eqref{eq:completion} have different origins. The term $Be^{-kd}$ bounds the atoms of the form: for $N=d$ and $T=P_d$, letting $h\to0$ shows that the largest point probability of the permanent of a $d\times d$ sign matrix is at most $Be^{-kd}$, so~\eqref{eq:completion} contains the exponential bound of~\cite{HKS} for sign matrices. The factor~$D^d$ in the second term cannot be replaced by a constant, as the following example shows.
+
+\begin{example}\label{ex:product}
+Fix $d\ge1$, let $v=N^{-1/2}(1,\ldots,1)\in\R^N$, and let $T^{(N)}\in\cT_d(N)$ be the tensor with all entries on tuples of distinct indices equal, normalized so that $\norm{T^{(N)}}=1$. Then $T^{(N)}[\xi_1,\ldots,\xi_d]-\prod_{i=1}^d\langle v,\xi_i\rangle\to0$ in~$L^2$ as $N\to\infty$, because the tuples with a repeated index carry a vanishing fraction of the squared norm of~$v^{\otimes d}$. By the central limit theorem, $T^{(N)}[\xi_1,\ldots,\xi_d]$ converges in law to a product $g_1\cdots g_d$ of independent standard Gaussian variables. Since $\E\log\abs{g_1}<-1/2$, the law of large numbers gives $\Prob(\abs{g_1\cdots g_d}\le e^{-d/2})\to1$ as $d\to\infty$. Hence any constants for which~\eqref{eq:completion} holds satisfy $D\ge e^{a/2}$.
+\end{example}
+
+For this reason we apply the completion estimate only to the last $d\approx\log(1/u)$ rows, where the loss~$D^d$ is a small power of~$1/u$, and treat the first $n-d$ rows by the rectangular estimate, which involves no such loss. Proposition~\ref{prop:rect} is proved in Section~\ref{sec:rect} and Proposition~\ref{prop:completion} in Section~\ref{sec:completion}.
+
+\subsection{Proof of the main theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $p,b,C$ be the constants of Proposition~\ref{prop:rect} and $a,k,B,D$ those of Proposition~\ref{prop:completion}. For $u\ge0$ write
+\begin{equation*}
+ Q(u)=\sup_{z\in\R}\Prob\bigl(\abs{\per A_n-z}\le u\sqrt{n!}\bigr)\,.
+\end{equation*}
+
+\emph{Step 1: A bound for each number of exposed rows.} Fix $1\le d\le n$ and $u>0$. The tensor $T_d$ is a function of $\xi_1,\ldots,\xi_{n-d}$, and $\per A_n/\sqrt{n!}=T_d[\xi_{n-d+1},\ldots,\xi_n]$. On the event $\{\norm{T_d}>e^{-d}\}$ we apply Proposition~\ref{prop:completion}, conditionally on the first $n-d$ rows, to the tensor $T_d/\norm{T_d}$ of unit norm, to the remaining $d$ sign rows, and to the width $u/\norm{T_d}\le e^{d}u$. On the complementary event we apply Proposition~\ref{prop:rect} with $h=e^{-d}$. This gives
+\begin{equation}\label{eq:main-split}
+ Q(u)\le Cn^C\bigl(e^{-pd}+e^{-bd}\bigr)+Be^{-kd}+D^de^{ad}u^a\,.
+\end{equation}
+Fix $L=2+(1+\log D)/a$ and put $b'=\min\{p,b,k,1\}$. If $u\le e^{-Ld}$, then $D^de^{ad}u^a\le\exp\bigl(d(\log D+a-aL)\bigr)\le e^{-d}$, and~\eqref{eq:main-split} becomes
+\begin{equation}\label{eq:main-d}
+ Q(u)\le C_1n^Ce^{-b'd}\qquad\text{whenever }1\le d\le n\text{ and }0\le u\le e^{-Ld}\,,
+\end{equation}
+where $C_1=2C+B+1$; the case $u=0$ follows by monotonicity of~$Q$.
+
+\emph{Step 2: Choice of $d$.} Put $\alpha=b'/L$. If $e^{-Ln}<u\le e^{-L}$, the integer $d=\lfloor L^{-1}\log(1/u)\rfloor$ satisfies $1\le d\le n$ and $u\le e^{-Ld}$, and $d>L^{-1}\log(1/u)-1$ gives $e^{-b'd}\le e^{b'}u^{\alpha}$. Hence $Q(u)\le C_1e^{b'}n^Cu^\alpha$ by~\eqref{eq:main-d}. If $0\le u\le e^{-Ln}$, we take $d=n$ in~\eqref{eq:main-d} and obtain $Q(u)\le C_1n^Ce^{-b'n}\le C_2e^{-b'n/2}$ for a constant $C_2$. Finally, if $u>e^{-L}$, then $Q(u)\le1\le e^{b'}u^\alpha$. In all cases the bound~\eqref{eq:main} holds with $c=b'/2$ after enlarging~$C$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:pacc}]
+Let $c,\alpha,C$ be as in Theorem~\ref{thm:main}, put $m=\lceil1/\alpha\rceil$, and let $p(x,y)=(4C)^mx^{\lceil Cm\rceil}y^m$. Let $2Ce^{-cn}\le\delta<1$ and $u=1/p(n,1/\delta)$. Since $4Cn^C/\delta\ge1$, we have $1/u\ge(4Cn^C/\delta)^{m}\ge(4Cn^C/\delta)^{1/\alpha}$, that is, $Cn^Cu^\alpha\le\delta/4$. Theorem~\ref{thm:main} with $z=0$ gives
+\begin{equation*}
+ \Prob\Bigl(\abs{\per A_n}<\frac{\sqrt{n!}}{p(n,1/\delta)}\Bigr)\le Cn^Cu^\alpha+Ce^{-cn}\le\frac\delta4+\frac\delta2<\delta\,.\qedhere
+\end{equation*}
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:log}]
+Expanding the square and using that distinct entries are independent with mean zero gives $\E(\per A_n)^2=n!$. By Chebyshev's inequality, $\Prob(\abs{\per A_n}>n^K\sqrt{n!})\le n^{-2K}$ for every $K>0$. Theorem~\ref{thm:main} with $z=0$ and $u=n^{-K}$ gives
+\begin{equation*}
+ \Prob\bigl(\abs{\per A_n}\le n^{-K}\sqrt{n!}\bigr)\le Cn^{C-\alpha K}+Ce^{-cn}\,.
+\end{equation*}
+For $K\ge(C+A)/\alpha$ the sum of the two probabilities is at most $K'n^{-A}$ for a constant $K'$ depending only on~$A$, which is the first assertion with $\max\{K,K'\}$ in place of~$K$. The second follows from Stirling's formula $\log n!=n\log n-n+O(\log n)$.
+\end{proof}
+
+\section{Linear images of a random row}\label{sec:linear}
+
+Each contraction of a tensor with a random row is a linear map applied to that row. This section contains the small ball estimates for linear maps that the rest of the proof uses. The main one, Lemma~\ref{lem:relative}, is a \emph{relative} bound: it compares the small ball probability of~$Ax$, for a sign row~$x$, with a Gaussian average of the image~$AY$ of a much sparser random row~$Y$, and it gains a factor that is small when $A$ has many large singular values or many large columns. Relative bounds of this kind, for point probabilities of sums of independent random variables, are the starting point of~\cite{HKS}, where they are derived from an inequality of Kesten~\cite{Kes69}; see \cite[Section~3]{HKS}. The versions below keep track of a width~$h$ and are proved by Fourier analysis, in the tradition of the inequalities of Esseen~\cite{Ess66} and Hal\'asz~\cite{Hal77}.
+
+\subsection{Rows and characteristic functions}
+
+Throughout this section, $A$ is a linear map from~$\R^N$ to a Euclidean space~$E$, with columns $a_j=Ae_j$ for $1\le j\le N$. We write $\norm{A}_{\op}$ for its operator norm, $\norm A_{\HS}=(\sum_j\norm{a_j}^2)^{1/2}$ for its Hilbert--Schmidt norm, and $\sigma_1(A)\ge\sigma_2(A)\ge\cdots$ for its singular values. For $h>0$ let
+\begin{equation*}
+ R(A,h)=\sum_i\min\bigl\{1,\sigma_i(A)^2/h^2\bigr\}\,,
+\end{equation*}
+which counts the singular values of size at least~$h$, with a fractional contribution from the smaller ones.
+
+\paragraph{Admissible laws.}
+We write $\mu_\pm$ for the uniform law on $\{-1,1\}$. For $0<\theta\le1/4$ we write $\nu_\theta$ for the law that assigns mass $\theta/2$ to each of the points $2$ and~$-2$ and mass $1-\theta$ to~$0$, and $Y_\theta$ for a row with law~$\nu_\theta$, which we call a \emph{sparse row}. The laws $\mu_\pm$ and $\nu_\theta$, $0<\theta\le1/4$, are called \emph{admissible}. A sparse row satisfies $\E Y_\theta Y_\theta^\top=4\theta I$; in particular $Y_{1/4}$ satisfies the hypothesis of~\eqref{eq:isotropy}. The characteristic functions of the admissible laws are $\cos t$ for~$\mu_\pm$ and $1-2\theta\sin^2t$ for~$\nu_\theta$. For an admissible law~$\mu$ put $\kappa_\mu=1/2$ if $\mu=\mu_\pm$ and $\kappa_\mu=2\theta$ if $\mu=\nu_\theta$. We shall use three elementary facts: for every admissible~$\mu$, every $0<\theta\le1/4$ and all $t\in\R$,
+\begin{align}
+ \Bigl\lvert\int e^{itx}\,d\mu(x)\Bigr\rvert&\le\exp\bigl(-\kappa_\mu\sin^2t\bigr)\,,\label{eq:cf-upper}\\
+ 1-2\theta\sin^2t&\ge\exp\bigl(-4\theta\sin^2t\bigr)\,,\label{eq:cf-lower}\\
+ \int e^{tx}\,d\mu(x)&\le e^{2t^2}\,.\label{eq:subgauss}
+\end{align}
+For~\eqref{eq:cf-upper} use $\abs{\cos t}=(1-\sin^2t)^{1/2}\le e^{-\sin^2t/2}$ and $0\le1-y\le e^{-y}$ for $0\le y\le1$. For~\eqref{eq:cf-lower} use $1-y\ge e^{-2y}$ for $0\le y\le1/2$. For~\eqref{eq:subgauss} use $\cosh t\le e^{t^2/2}$ and $1-\theta+\theta\cosh(2t)\le\cosh(2t)$.
+
+For $h>0$ and $0<\theta\le1/4$ define
+\begin{equation*}
+ J_\theta(A,h)=\E\exp\Bigl(-\frac{\norm{AY_\theta}^2}{2h^2}\Bigr)\,.
+\end{equation*}
+This quantity is nondecreasing in~$h$ and at most one.
+
+\paragraph{The Fourier representation.}
+For $v\in\R^N$ put
+\begin{equation*}
+ D(v)=\sum_{j=1}^N\sin^2v_j\,,\qquad d(v)=\sqrt{D(v)}\,.
+\end{equation*}
+The inequality $\abs{\sin(\alpha+\beta)}\le\abs{\sin\alpha}+\abs{\sin\beta}$ and Minkowski's inequality give
+\begin{equation}\label{eq:d-sub}
+ d(v+w)\le d(v)+d(w)\,,\qquad d(-v)=d(v)\,,\qquad d(v)\le\norm v\,.
+\end{equation}
+
+\begin{lemma}\label{lem:fourier}
+Let $x$ be a row with an admissible law~$\mu$, let $h>0$ and $0<\theta\le1/4$, let $g$ be a standard Gaussian vector in~$E$, and put $V=A^\top g/h$, so that $V_j=\langle g,a_j\rangle/h$. Then
+\begin{align}
+ \sup_{z\in E}\E\exp\Bigl(-\frac{\norm{Ax-z}^2}{2h^2}\Bigr)&\le\E\exp\bigl(-\kappa_\mu D(V)\bigr)\,,\label{eq:maj}\\
+ J_\theta(A,h)&\ge\E\exp\bigl(-4\theta D(V)\bigr)\,.\label{eq:min}
+\end{align}
+In particular $\sup_z\Prob(\norm{Ax-z}\le h)\le e^{1/2}\,\E\exp(-\kappa_\mu D(V))$.
+\end{lemma}
+
+\begin{proof}
+For $w\in E$ we have $e^{-\norm w^2/2}=\E e^{i\langle g,w\rangle}$. Applying this with $w=(Ax-z)/h$ and taking the expectation over~$x$ first gives
+\begin{equation*}
+ \E\exp\Bigl(-\frac{\norm{Ax-z}^2}{2h^2}\Bigr)=\E\Bigl[e^{-i\langle g,z\rangle/h}\prod_{j=1}^N\varphi_\mu(V_j)\Bigr]\,,
+\end{equation*}
+where $\varphi_\mu$ is the characteristic function of~$\mu$. Taking absolute values and using~\eqref{eq:cf-upper} proves~\eqref{eq:maj}. The same computation with $x=Y_\theta$ and $z=0$ gives $J_\theta(A,h)=\E\prod_j(1-2\theta\sin^2V_j)$, and~\eqref{eq:cf-lower} proves~\eqref{eq:min}. The last assertion holds because $e^{-\norm{Ax-z}^2/(2h^2)}\ge e^{-1/2}$ on the event $\{\norm{Ax-z}\le h\}$.
+\end{proof}
+
+\subsection{The relative bounds}
+
+The first bound below gains from the number of singular values of size at least~$h$. The second gains from the number of columns of length at least~$h$, even when all of them point along the same line.
+
+\begin{lemma}[Relative bounds]\label{lem:relative}
+Let $x$ be a row with an admissible law~$\mu$.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item There exist constants $c,\theta_0>0$ and $C\ge1$, depending only on~$\mu$, such that for every linear map~$A$, every $h>0$ and every $0<\theta\le\theta_0$,
+\begin{equation}\label{eq:rankrel}
+ \sup_{z\in E}\Prob\bigl(\norm{Ax-z}\le h\bigr)\le Ce^{-cR(A,h)}J_\theta(A,h)\,.
+\end{equation}
+\item For every $\eta\in(0,1)$ there exist $K<\infty$ and $0<\theta\le1/4$, depending only on $\eta$ and~$\mu$, such that for every linear map~$A$ and every $h>0$,
+\begin{equation}\label{eq:colrel}
+ \sum_{j=1}^N\min\bigl\{1,\norm{a_j}^2/h^2\bigr\}\ge K
+ \quad\Longrightarrow\quad
+ \sup_{z\in E}\Prob\bigl(\norm{Ax-z}\le h\bigr)\le\eta J_\theta(A,h)\,.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Replacing $A$ by~$A/h$ and $z$ by~$z/h$, we may assume $h=1$. Write $\kappa=\kappa_\mu$ and $R=R(A,1)$, and let $V=A^\top g$ be as in Lemma~\ref{lem:fourier}. Thus $V$ is a centred Gaussian vector in~$\R^N$ with covariance~$A^\top A$. By Lemma~\ref{lem:fourier}, both assertions follow from suitable upper bounds for $\E e^{-\kappa D(V)}$ in terms of $\E e^{-4\theta D(V)}$.
+
+\emph{Step 1: Splitting off a bounded covariance.} Let $Q$ be the symmetric matrix obtained from~$A^\top A$ by replacing each eigenvalue~$\lambda$ with $\min\{1,\lambda\}$. Then $0\le Q\le A^\top A$, $\norm Q_{\op}\le1$ and $\tr Q=R$. We may therefore write $V=U+W$ with independent centred Gaussian vectors $U$ and~$W$ of covariances $A^\top A-Q$ and~$Q$. We claim that for every $\beta>0$ there are $c_\beta>0$ and $C_\beta<\infty$, depending only on~$\beta$, with
+\begin{equation}\label{eq:W}
+ \sup_{u\in\R^N}\E e^{-\beta D(u+W)}\le C_\beta e^{-c_\beta R}\,.
+\end{equation}
+Fix~$u$, write $W=Q^{1/2}g'$ for a standard Gaussian vector~$g'$ in~$\R^N$, and let $F(g')=d(u+Q^{1/2}g')$. By~\eqref{eq:d-sub} and $\norm{Q^{1/2}}_{\op}\le1$, the function~$F$ is $1$-Lipschitz. Since $W_j$ is centred Gaussian with variance $Q_{jj}\in[0,1]$,
+\begin{equation*}
+ \E F^2=\frac12\sum_{j=1}^N\bigl(1-\cos(2u_j)e^{-2Q_{jj}}\bigr)\ge\frac12\sum_{j=1}^N\bigl(1-e^{-2Q_{jj}}\bigr)\ge\frac{1-e^{-2}}{2}\,R\,,
+\end{equation*}
+where the last step uses the concavity of $y\mapsto1-e^{-2y}$ on~$[0,1]$. By the Gaussian concentration inequality for Lipschitz functions \cite[Theorem~5.6]{BLM}, applied to $F$ and to~$-F$, $\Prob(\abs{F-\E F}\ge r)\le2e^{-r^2/2}$ for $r\ge0$, hence $\operatorname{Var}F\le4$. If $R\ge32$ this gives $(\E F)^2\ge\E F^2-4\ge R/4$, so that
+\begin{equation*}
+ \E e^{-\beta F^2}\le\Prob\bigl(F<\tfrac12\E F\bigr)+e^{-\beta(\E F)^2/4}\le2e^{-R/32}+e^{-\beta R/16}\,.
+\end{equation*}
+If $R<32$ we bound the left side by one. This proves~\eqref{eq:W}.
+
+\emph{Step 2: Proof of~\textup{(i)}.} Let $0<q\le\min\{\kappa/4,1/16\}$. By~\eqref{eq:d-sub}, $d(U)\le d(U+W)+\norm W$, hence $D(U)\le2D(U+W)+2\norm W^2$ and
+\begin{equation*}
+ e^{-\kappa D(U+W)}\le e^{-qD(U)}\,e^{2q\norm W^2}\,e^{-(\kappa-2q)D(U+W)}\,.
+\end{equation*}
+We condition on~$U$ and apply the Cauchy--Schwarz inequality in~$W$. Since $2(\kappa-2q)\ge\kappa$, the bound~\eqref{eq:W} with $\beta=\kappa$ controls one factor. For the other, $\E e^{4q\norm W^2}=\det(I-8qQ)^{-1/2}\le e^{8qR}$, because $-\log(1-y)\le2y$ for $0\le y\le1/2$. Therefore
+\begin{equation}\label{eq:upperU}
+ \E e^{-\kappa D(V)}\le C_\kappa^{1/2}\,e^{(4q-c_\kappa/2)R}\,\E e^{-qD(U)}\,.
+\end{equation}
+In the other direction, $D(U+W)\le2D(U)+2\norm W^2$ by~\eqref{eq:d-sub}, so~\eqref{eq:min}, the independence of $U$ and~$W$, and Jensen's inequality give, for $0<\theta\le1/4$,
+\begin{equation}\label{eq:lowerU}
+ J_\theta(A,1)\ge\E e^{-8\theta D(U)}\,\E e^{-8\theta\norm W^2}\ge e^{-8\theta R}\,\E e^{-8\theta D(U)}\,.
+\end{equation}
+Now fix $q=\min\{\kappa/4,1/16,c_\kappa/16\}$ and $\theta_0=\min\{q,c_\kappa/8\}/8$. For $0<\theta\le\theta_0$ we have $\E e^{-qD(U)}\le\E e^{-8\theta D(U)}$ and $8\theta\le c_\kappa/8$, so~\eqref{eq:upperU} and~\eqref{eq:lowerU} give $\E e^{-\kappa D(V)}\le C_\kappa^{1/2}e^{-c_\kappa R/8}J_\theta(A,1)$. Together with the last assertion of Lemma~\ref{lem:fourier} this proves~\eqref{eq:rankrel} with $c=c_\kappa/8$.
+
+\emph{Step 3: Reduction of~\textup{(ii)} to one direction.} Let $\eta\in(0,1)$, let $c,C,\theta_0$ be the constants of part~(i), and fix $L\ge1$ with $Ce^{-cL}\le\eta$. If $R\ge L$, then~\eqref{eq:rankrel} gives the conclusion of~\eqref{eq:colrel} for every $0<\theta\le\theta_0$. Assume therefore that $R<L$ and that the hypothesis of~\eqref{eq:colrel} holds with a constant~$K$ to be chosen. Let $\Pi$ be the orthogonal projection of~$E$ onto the span of the left singular vectors of~$A$ with singular value at least one. Its rank $r$ is at most $R<L$, and $\sum_j\norm{(I-\Pi)a_j}^2$ is the sum of the squares of the singular values smaller than one, which is at most~$R<L$. Since $\min\{1,y+y'\}\le\min\{1,y\}+y'$ for $y,y'\ge0$,
+\begin{equation*}
+ \sum_j\min\bigl\{1,\norm{\Pi a_j}^2\bigr\}\ge K-L\,.
+\end{equation*}
+In particular $r\ge1$ if $K>L$. Let $v_1,\ldots,v_r$ be an orthonormal basis of the range of~$\Pi$. Since $\min\{1,\sum_iy_i\}\le\sum_i\min\{1,y_i\}$ for $y_i\ge0$, some $v=v_i$ satisfies
+\begin{equation}\label{eq:direction}
+ \sum_j\min\bigl\{1,\langle v,a_j\rangle^2\bigr\}\ge\frac{K-L}{L}\,.
+\end{equation}
+
+\emph{Step 4: Shifts along this direction.} Let $m\ge1$ be an integer to be chosen. A direct computation gives $\int_0^1\sin^2(\tau y)\,d\tau\ge\frac18\min\{1,y^2\}$ for all real~$y$. By~\eqref{eq:direction},
+\begin{equation*}
+ \int_0^1D(\tau A^\top v)\,d\tau\ge\frac{K-L}{8L}\,.
+\end{equation*}
+We choose $K=L+8Lm^2$. Then $d(\tau A^\top v)\ge m$ for some $\tau\in[0,1]$, and since $\tau\mapsto d(\tau A^\top v)$ is continuous and vanishes at $\tau=0$, there are $\tau_1,\ldots,\tau_m\in[0,1]$ such that the vectors $z_i=\tau_iv\in E$ satisfy $d(A^\top z_i)=i$ and $\norm{z_i}\le1$.
+
+Let $f(y)=e^{-\kappa D(A^\top y)}$ for $y\in E$. This function is even and nonnegative. A change of variables in the Gaussian integral and the symmetry of~$g$ give, for every $z\in E$,
+\begin{equation*}
+ \E f(g+z)=e^{-\norm z^2/2}\,\E\bigl[f(g)e^{\langle g,z\rangle}\bigr]=e^{-\norm z^2/2}\,\E\bigl[f(g)\cosh\langle g,z\rangle\bigr]\ge e^{-\norm z^2/2}\,\E f(g)\,.
+\end{equation*}
+Averaging this over $z=z_1,\ldots,z_m$ yields
+\begin{equation}\label{eq:shift-average}
+ \E e^{-\kappa D(V)}\le\frac{e^{1/2}}{m}\,\E\sum_{i=1}^me^{-\kappa D(V+A^\top z_i)}\,.
+\end{equation}
+We bound the sum pointwise. By~\eqref{eq:d-sub}, $d(V+A^\top z_i)\ge\abs{d(V)-i}$ and $D(V+A^\top z_i)\ge\frac12D(V)-i^2$. Let $0<\theta\le\min\{m^{-2},\kappa/16\}$. Splitting $\kappa=8\theta+(\kappa-8\theta)$ and using $\kappa-8\theta\ge\kappa/2$, we get
+\begin{equation*}
+ \sum_{i=1}^me^{-\kappa D(V+A^\top z_i)}\le e^{8\theta m^2}e^{-4\theta D(V)}\sum_{i=1}^me^{-(\kappa/2)(d(V)-i)^2}\le C_\kappa'\,e^{-4\theta D(V)}\,,
+\end{equation*}
+where $C'_\kappa=e^8\sup_{y\in\R}\sum_{i\in\mathbb Z}e^{-(\kappa/2)(y-i)^2}$ depends only on~$\kappa$. Inserting this in~\eqref{eq:shift-average} and using Lemma~\ref{lem:fourier} gives
+\begin{equation*}
+ \sup_{z\in E}\Prob\bigl(\norm{Ax-z}\le1\bigr)\le e^{1/2}\,\E e^{-\kappa D(V)}\le\frac{e\,C'_\kappa}{m}\,\E e^{-4\theta D(V)}\le\frac{e\,C'_\kappa}{m}\,J_\theta(A,1)\,.
+\end{equation*}
+We now fix $m\ge eC'_\kappa/\eta$, then $K=L+8Lm^2$ and $\theta=\min\{\theta_0,m^{-2},\kappa/16\}$. With these choices the conclusion of~\eqref{eq:colrel} holds both when $R\ge L$ and when $R<L$.
+\end{proof}
+
+\subsection{An absolute bound}
+
+The relative bounds will be complemented by the following estimate, which is small when no single column carries a large part of the Hilbert--Schmidt norm.
+
+\begin{lemma}\label{lem:linear}
+Let $x$ be a row with an admissible law~$\mu$. There is a constant~$C$, depending only on~$\mu$, such that for every linear map~$A$ with $M=\norm A_{\HS}>0$ and every $h>0$, writing $m=\max_j\norm{a_j}/M$,
+\begin{equation}\label{eq:lin}
+ \sup_{z\in E}\E\exp\Bigl(-\frac{\norm{Ax-z}^2}{2h^2}\Bigr)\le C\max\{m,h/M\}^{1/2}\,.
+\end{equation}
+If in addition $\norm A_{\op}^2\le M^2/48$, then the exponent $1/2$ can be replaced by~$24$.
+\end{lemma}
+
+\begin{proof}
+Dividing $A$, $z$ and~$h$ by~$M$, we may assume $M=1$. Put $r=\max\{m,h\}$. If $r>1$ there is nothing to prove, so let $r\le1$. Then $h^2\le r$, and Lemma~\ref{lem:fourier} with width~$\sqrt r$ bounds the left side of~\eqref{eq:lin} by $\E\exp(-\kappa D(V))$, where $V=A^\top g/\sqrt r$ and $\kappa=\kappa_\mu$.
+
+Let $\mathcal E$ be the event that $\abs{V_j}>1$ for some~$j$. Since $V_j$ is centred Gaussian with variance $\norm{a_j}^2/r$, Markov's inequality gives, for every integer $\ell\ge1$,
+\begin{equation*}
+ \Prob(\mathcal E)\le\sum_j\E V_j^{2\ell}\le C_\ell\,r^{-\ell}\sum_j\norm{a_j}^{2\ell}\le C_\ell\,r^{-\ell}m^{2\ell-2}\le C_\ell\,r^{\ell-2}\,,
+\end{equation*}
+where we used $\sum_j\norm{a_j}^2=1$ and $m\le r$. We take $\ell=26$, so that $\Prob(\mathcal E)\le Cr^{24}$. Outside~$\mathcal E$ we have $\sin^2V_j\ge V_j^2/2$ for every~$j$, hence $D(V)\ge\norm{A^\top g}^2/(2r)$. Evaluating the Gaussian integral, we obtain
+\begin{equation*}
+ \E\exp\bigl(-\kappa D(V)\bigr)\le\Prob(\mathcal E)+\E\exp\Bigl(-\frac{\kappa\norm{A^\top g}^2}{2r}\Bigr)\le Cr^{24}+\prod_i\Bigl(1+\frac{\kappa\sigma_i(A)^2}{r}\Bigr)^{-1/2}\,.
+\end{equation*}
+Since $\prod_i(1+\kappa\sigma_i^2/r)\ge1+\kappa\sum_i\sigma_i^2/r\ge\kappa/r$, the last product is at most $(r/\kappa)^{1/2}$. As $r\le1$, this proves~\eqref{eq:lin}. If $\sigma_i(A)^2\le1/48$ for all~$i$, the concavity of $\lambda\mapsto\log(1+\kappa\lambda/r)$ on $[0,1/48]$ gives $\log(1+\kappa\sigma_i^2/r)\ge48\sigma_i^2\log(1+\kappa/(48r))$. Summing over~$i$, we see that $\prod_i(1+\kappa\sigma_i^2/r)\ge(1+\kappa/(48r))^{48}$, so the last product is at most $(48r/\kappa)^{24}$, and~\eqref{eq:lin} holds with the exponent~$24$.
+\end{proof}
+
+\section{One contraction of a tensor}\label{sec:one}
+
+We now apply the estimates of Section~\ref{sec:linear} to the linear map $x\mapsto T[x]$ defined by a tensor $T\in\cT_s(N)$. The symmetry of~$T$ and its vanishing on the diagonals force this map to have either many columns of moderate length or large rank at the relevant scale, and in both cases we gain a factor exponentially small in the order~$s$.
+
+Fix $s\ge1$ and $T\in\cT_s(N)$, and let $A\colon\R^N\to\cT_{s-1}(N)$ be the map $Ax=T[x]$. Its columns are $a_j=T[e_j]$, so that $M:=\norm A_{\HS}=\norm T$. For a set $S\subseteq[N]$ of size~$s$ let $T_S$ be the common value of~$T$ on the orderings of~$S$, and call $w_S=s!\,T_S^2$ the \emph{weight} of~$S$. Then
+\begin{equation}\label{eq:weights}
+ \sum_Sw_S=M^2\,,\qquad\norm{a_j}^2=\frac1s\sum_{S\ni j}w_S\le\frac{M^2}{s}\,.
+\end{equation}
+
+\begin{lemma}[One contraction]\label{lem:one}
+Let $x$ be a row with an admissible law~$\mu$. There exist constants $b,\gamma>0$, $C\ge1$ and $0<\theta\le1/4$, depending only on~$\mu$, such that for all $s,N\ge1$, every $T\in\cT_s(N)$ with $M=\norm T>0$, and every $h>0$, the map $Ax=T[x]$ satisfies
+\begin{align}
+ \sup_z\Prob\bigl(\norm{Ax-z}\le h\bigr)&\le C(h/M)^\gamma+Ce^{-bs}\,,\label{eq:abs}\\
+ \sup_z\Prob\bigl(\norm{Ax-z}\le h\bigr)&\le Ce^{-bs}J_\theta\bigl(A,Ce^{2s}h\bigr)\qquad\text{if }h\le e^{-4s}M\,,\label{eq:relative}
+\end{align}
+where the suprema are over $z\in\cT_{s-1}(N)$.
+\end{lemma}
+
+\begin{proof}
+Let $c_\mu,C_\mu,\theta_\mu$ be the constants of Lemma~\ref{lem:relative}\,(i) and fix $\theta=\min\{\theta_\mu,\kappa_\mu/4\}$. We shall prove the following statement: for every real $l\in[1,s]$ with $M\ge e^{4l}h$,
+\begin{equation}\label{eq:one-l}
+ \sup_z\Prob\bigl(\norm{Ax-z}\le h\bigr)\le Ce^{-bl}J_\theta\bigl(A,8e^{2l}h\bigr)\,,
+\end{equation}
+with $b=\min\{1,c_\mu\}/4$ and a constant~$C$ depending only on~$\mu$. Fix such an~$l$ and let
+\begin{equation*}
+ H=\bigl\{j\in[N]:\norm{a_j}>e^lh\bigr\}
+\end{equation*}
+be the set of long columns. We distinguish two cases according to the squared length carried by the remaining columns.
+
+\emph{Case 1: $\sum_{j\notin H}\norm{a_j}^2\ge e^{4l}h^2$.} Put $L=e^{2l}h$. Adding columns outside~$H$ one at a time until the sum of their squared lengths first reaches~$L^2$, we obtain a set $I\subseteq[N]\setminus H$ with $L^2\le\sum_{j\in I}\norm{a_j}^2\le2L^2$, because each such column has squared length at most $e^{2l}h^2\le L^2$. For a subset $I'\subseteq[N]$ write $A_{I'}$ for the restriction of~$A$ to the coordinates in~$I'$ and $x_{I'}$ for the corresponding part of~$x$.
+
+Fix $v\in\cT_{s-1}(N)$. The map~$A_I$ has Hilbert--Schmidt norm at least~$L$ and columns of length at most $e^{-l}L$, so Lemma~\ref{lem:linear} gives
+\begin{equation*}
+ \Prob\bigl(\norm{A_Ix_I+v}\le h\bigr)\le e^{1/2}\,\E\exp\Bigl(-\frac{\norm{A_Ix_I+v}^2}{2h^2}\Bigr)\le C\max\{e^{-l},h/L\}^{1/2}=Ce^{-l/2}\,.
+\end{equation*}
+The same probability is at most $e\exp(-\norm v^2/(64L^2))$. This is clear if $\norm v\le2h$, since $h\le L$. If $\norm v>2h$, let $w=-v/\norm v$. On the event $\{\norm{A_Ix_I+v}\le h\}$ we have $\langle A_Ix_I,w\rangle\ge\norm v-h>\norm v/2$, and~\eqref{eq:subgauss} gives, for $\tau>0$,
+\begin{equation*}
+ \Prob\bigl(\langle A_Ix_I,w\rangle>\norm v/2\bigr)\le\exp\Bigl(2\tau^2\sum_{j\in I}\langle a_j,w\rangle^2-\frac{\tau\norm v}{2}\Bigr)\le\exp\Bigl(4\tau^2L^2-\frac{\tau\norm v}{2}\Bigr)\,,
+\end{equation*}
+which equals $\exp(-\norm v^2/(64L^2))$ for $\tau=\norm v/(16L^2)$. Taking the geometric mean of the two bounds,
+\begin{equation*}
+ \Prob\bigl(\norm{A_Ix_I+v}\le h\bigr)\le Ce^{-l/4}\exp\Bigl(-\frac{\norm v^2}{2(8L)^2}\Bigr)\,.
+\end{equation*}
+Since $x_I$ and $x_{I^c}$ are independent, we may take $v=A_{I^c}x_{I^c}-z$ and average. By Lemma~\ref{lem:fourier}, applied to the map~$A_{I^c}$ at width~$8L$, and by $4\theta\le\kappa_\mu$, the resulting average satisfies
+\begin{equation}\label{eq:case1}
+ \Prob\bigl(\norm{Ax-z}\le h\bigr)\le Ce^{-l/4}\,\E\exp\Bigl(-\frac{\norm{A_{I^c}x_{I^c}-z}^2}{2(8L)^2}\Bigr)\le Ce^{-l/4}J_\theta\bigl(A_{I^c},8L\bigr)\,.
+\end{equation}
+It remains to restore the coordinates in~$I$ in the sparse row. For fixed $v'\in\cT_{s-1}(N)$, Jensen's inequality and $\E Y_\theta Y_\theta^\top=4\theta I$ give
+\begin{equation*}
+ \E\exp\Bigl(-\frac{\norm{v'+A_IY_{\theta,I}}^2}{2(8L)^2}\Bigr)\ge\exp\Bigl(-\frac{\norm{v'}^2+4\theta\norm{A_I}_{\HS}^2}{2(8L)^2}\Bigr)\ge e^{-1}\exp\Bigl(-\frac{\norm{v'}^2}{2(8L)^2}\Bigr)\,.
+\end{equation*}
+Taking $v'=A_{I^c}Y_{\theta,I^c}$ and averaging shows $J_\theta(A_{I^c},8L)\le e\,J_\theta(A,8L)$, and~\eqref{eq:case1} gives~\eqref{eq:one-l}.
+
+\emph{Case 2: $\sum_{j\notin H}\norm{a_j}^2<e^{4l}h^2$.} Here most of the weight sits on sets that meet~$H$ in many points, and we show that $A$ has large rank at scale~$h$. Since $e^{4l}h^2\le e^{-4l}M^2$, the identities~\eqref{eq:weights} give
+\begin{equation}\label{eq:H-weight}
+ \sum_S\abs{S\cap H}\,w_S=s\sum_{j\in H}\norm{a_j}^2\ge\bigl(1-e^{-4l}\bigr)sM^2\,,\qquad\abs H\le\frac{M^2}{e^{2l}h^2}\,.
+\end{equation}
+The space $\cT_{s-1}(N)$ has an orthonormal basis indexed by the sets $U\subseteq[N]$ of size~$s-1$, in which the coordinate of a tensor is $\sqrt{(s-1)!}$ times its common value on the orderings of~$U$. In this basis, the entry of~$A$ in row~$U$ and column~$j$ is $\sqrt{(s-1)!}\,T_{U\cup\{j\}}$ if $j\notin U$ and zero if $j\in U$. For a set~$S$ of size~$s$, consider the square submatrix of~$A$ with rows $S\setminus\{i\}$ and columns~$i$, for $i\in S\cap H$. Its diagonal entries equal $\sqrt{(s-1)!}\,T_S$ and its other entries vanish, since for $i'\ne i$ the column index~$i'$ belongs to the row index $S\setminus\{i\}$. Thus this submatrix is $\sqrt{(s-1)!}\,T_S$ times an identity matrix of size~$\abs{S\cap H}$.
+
+Let $r=\lfloor s/4\rfloor$ and let $B$ be any linear map of rank at most~$r$ with the same domain and range as~$A$. On the submatrix attached to~$S$, the matrix of~$B$ has rank at most~$r$, so it vanishes on a subspace of dimension at least $\abs{S\cap H}-r$, on which $A-B$ acts as $\sqrt{(s-1)!}\,T_S$ times the identity. Hence the squared Hilbert--Schmidt norm of~$A-B$ on this submatrix is at least $(\abs{S\cap H}-r)_+\,w_S/s$. A given entry, in row~$U$ and column~$j$, belongs to the submatrix attached to~$S$ only if $S=U\cup\{i\}$ for some $i\in H$, so it belongs to at most~$\abs H$ of the submatrices. Summing over~$S$ and using~\eqref{eq:H-weight}, $r\le s/4$ and $l\ge1$, we obtain
+\begin{equation}\label{eq:tailrank}
+ \norm{A-B}_{\HS}^2\ge\frac{1}{s\abs H}\sum_S\bigl(\abs{S\cap H}-r\bigr)_+w_S\ge\frac{(1-e^{-4l}-\frac14)M^2}{\abs H}\ge\frac{M^2}{2\abs H}\ge\frac12e^{2l}h^2\,.
+\end{equation}
+Take for~$B$ the sum of the first $r$ terms of a singular value decomposition of~$A$, so that $\norm{A-B}_{\HS}^2=\sum_{i>r}\sigma_i(A)^2$. If $\sigma_{r+1}(A)\ge h$, then $R(A,h)\ge r+1\ge s/4$. Otherwise all the singular values $\sigma_i(A)$ with $i>r$ are smaller than~$h$, and~\eqref{eq:tailrank} gives $R(A,h)\ge e^{2l}/2$. In both cases $R(A,h)\ge l/4$, and Lemma~\ref{lem:relative}\,(i) together with the monotonicity of $J_\theta(A,\cdot)$ gives~\eqref{eq:one-l}.
+
+\emph{Conclusion.} If $h\le e^{-4s}M$, then~\eqref{eq:one-l} with $l=s$ is~\eqref{eq:relative}. For~\eqref{eq:abs} let $\gamma=b/4$. If $h\le e^{-4}M$, we apply~\eqref{eq:one-l} with $l=\min\{s,\frac14\log(M/h)\}\ge1$ and use $J_\theta\le1$ to get the bound $C\max\{e^{-bs},(h/M)^{\gamma}\}$. If $h>e^{-4}M$, then $(h/M)^\gamma>e^{-b}$ and~\eqref{eq:abs} holds after enlarging~$C$.
+\end{proof}
+
+We record two consequences in the form in which they will be used.
+
+\begin{corollary}\label{cor:one}
+Let $x$ be a row with an admissible law~$\mu$, and let $b,\gamma,C,\theta$ be the constants of Lemma~\ref{lem:one}. After enlarging~$C$, the following holds for all $s,N\ge1$, every $T\in\cT_s(N)$ with $M=\norm T$, the map $Ax=T[x]$, and every $h>0$. If $M>0$, then
+\begin{equation}\label{eq:lapabs}
+ \sup_z\E\exp\Bigl(-\frac{\norm{Ax-z}^2}{2h^2}\Bigr)\le C(h/M)^\gamma+Ce^{-bs}\,.
+\end{equation}
+Moreover, with the convention that the minimum below equals one when $M=0$,
+\begin{equation}\label{eq:combined}
+ \sup_z\Prob\bigl(\norm{Ax-z}\le h\bigr)\le\min\bigl\{1,C(h/M)^\gamma\bigr\}+Ce^{-bs}J_\theta\bigl(A,Ce^{2s}h\bigr)\,.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For $y\ge0$ we have $e^{-y^2/2}=\int_y^\infty\tau e^{-\tau^2/2}\,d\tau$, hence
+\begin{equation*}
+ \E\exp\Bigl(-\frac{\norm{Ax-z}^2}{2h^2}\Bigr)=\int_0^\infty\Prob\bigl(\norm{Ax-z}\le\tau h\bigr)\,\tau e^{-\tau^2/2}\,d\tau\,,
+\end{equation*}
+and~\eqref{eq:lapabs} follows by inserting~\eqref{eq:abs} at width~$\tau h$. For~\eqref{eq:combined} let $M>0$. If $h\le e^{-4s}M$ we use~\eqref{eq:relative}. If $h>e^{-4s}M$, then $e^{-bs}<(h/M)^{b/4}=(h/M)^\gamma$, so the right side of~\eqref{eq:abs} is at most $2C(h/M)^\gamma$, and the left side is at most one.
+\end{proof}
+
+\section{The rectangular estimate}\label{sec:rect}
+
+In this section we prove Proposition~\ref{prop:rect}. We replace the sign rows $\xi_1,\ldots,\xi_{n-d}$ by Gaussian rows one at a time and follow the expectation of a function of the tensor that detects a small norm. When one row is replaced, all the other rows have already been contracted, which leaves a tensor of order~$d+1$. The comparison is one-sided: for a tensor none of whose directions carries a fixed fraction of its squared norm, replacing a sign row by a Gaussian row can only increase the expectation, up to an error exponentially small in~$d$ (Lemma~\ref{lem:replace}). Tensors with such a dominant direction are rare, because a dominant direction inflates the fourth moment of the Gaussian completion, whereas the fourth moment of the normalized permanent is polynomially bounded (Lemmas~\ref{lem:fourth} and~\ref{lem:dominant}). For Gaussian rows the required bound follows from the work of Koehler and Leung~\cite{KL} (Lemma~\ref{lem:gauss}).
+
+Let $(C_*,b_*,\gamma_*,\theta_*)$ denote the constants $(C,b,\gamma,\theta)$ of Lemma~\ref{lem:one} and Corollary~\ref{cor:one} for the sign law~$\mu_\pm$. Throughout this section we fix
+\begin{equation*}
+ p=\tfrac14\min\{1,\gamma_*\}\,,\qquad F_h(v)=\bigl(1+\norm v^2/h^2\bigr)^{-p/2}\quad(h>0)\,,
+\end{equation*}
+where $v$ is a tensor of any order. Then $0<F_h\le1$, and $F_h(v)\ge2^{-p/2}$ when $\norm v\le h$.
+
+\subsection{Replacing a sign row by a Gaussian row}
+
+\begin{lemma}\label{lem:replace}
+There exist absolute constants $c>0$ and $C<\infty$ such that the following holds. Let $s,N\ge1$, let $T\in\cT_s(N)$, and suppose that the map $Ax=T[x]$ satisfies $\norm A_{\op}^2\le\norm T^2/48$. Then for a sign row~$\xi$, a Gaussian row~$g$, and every $h>0$,
+\begin{equation}\label{eq:cmp}
+ \E F_h(A\xi)\le\E F_h(Ag)+Ce^{-cs}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $T=0$ both expectations equal one. Otherwise $F_h(Ax)$ is unchanged when $A$ and~$h$ are divided by~$\norm T$, so we may assume $\norm T=1$. Let $m=\max_j\norm{a_j}$; by~\eqref{eq:weights}, $m\le s^{-1/2}$. Let $m_0\in(0,1/4]$ be an absolute constant to be fixed below. If $m>m_0$, then $s<m_0^{-2}$ and~\eqref{eq:cmp} holds trivially for a suitable~$C$. We assume from now on that $m\le m_0$.
+
+\emph{Step 1: An integral representation.} Let $c_p^{-1}=\int_0^\infty y^{p-1}e^{-y^2/2}\,dy$. The substitution $y=\tau(h^2+\norm v^2)^{1/2}$ shows that
+\begin{equation*}
+ F_h(v)=c_ph^p\int_0^\infty\tau^{p-1}e^{-h^2\tau^2/2}\,e^{-\tau^2\norm v^2/2}\,d\tau\,.
+\end{equation*}
+For a random row~$x$ put $\Lambda_x(\tau)=\E\exp(-\tau^2\norm{Ax}^2/2)$. Then
+\begin{equation}\label{eq:mellin}
+ \E F_h(A\xi)-\E F_h(Ag)=c_ph^p\int_0^\infty\tau^{p-1}e^{-h^2\tau^2/2}\bigl(\Lambda_\xi(\tau)-\Lambda_g(\tau)\bigr)\,d\tau\,,
+\end{equation}
+and the measure $c_ph^p\tau^{p-1}e^{-h^2\tau^2/2}\,d\tau$ has total mass one. Let $G$ be a standard Gaussian vector in $\cT_{s-1}(N)$ and $X_j=\langle G,a_j\rangle$. As in the proof of Lemma~\ref{lem:fourier},
+\begin{equation*}
+ \Lambda_\xi(\tau)=\E\prod_j\cos(\tau X_j)\,,\qquad\Lambda_g(\tau)=\E\exp\Bigl(-\frac{\tau^2}{2}\sum_jX_j^2\Bigr)\,.
+\end{equation*}
+The $X_j$ are centred Gaussian variables with $\E X_j^2=\norm{a_j}^2\le m^2$ and $\sum_j\E X_j^2=1$.
+
+\emph{Step 2: Frequencies $\tau\le m^{-1/2}$.} Integrating $\tan y\ge y+y^3/3$ over $[0,v]$ gives $\log\cos v\le-v^2/2-v^4/12$ for $\abs v\le1$. Hence on the event $\{\max_j\abs{\tau X_j}\le1\}$,
+\begin{equation*}
+ \prod_j\cos(\tau X_j)\le\exp\Bigl(-\frac{\tau^2}{2}\sum_jX_j^2-\frac{\tau^4}{12}\sum_jX_j^4\Bigr)\,.
+\end{equation*}
+The complement of this event has probability at most $\sum_j\E(\tau X_j)^{20}\le C\tau^{20}m^{18}$, and on it the difference of the two integrands is at most one. Therefore
+\begin{equation}\label{eq:small-freq}
+ \Lambda_\xi(\tau)-\Lambda_g(\tau)\le-\E\Bigl[e^{-\tau^2\sum_jX_j^2/2}\bigl(1-e^{-\tau^4\sum_jX_j^4/12}\bigr)\one_{\{\max_j\abs{\tau X_j}\le1\}}\Bigr]+C\tau^{20}m^{18}\,.
+\end{equation}
+For $0<\tau\le2$ we bound the expectation from below. Let $j_*$ be an index with $\norm{a_{j_*}}=m$ and consider the event
+\begin{equation*}
+ \mathcal G=\Bigl\{\abs{X_{j_*}}\ge m/2\,,\ \sum_jX_j^2\le10\,,\ \max_j\abs{X_j}\le1/2\Bigr\}\,.
+\end{equation*}
+The first condition has probability $\Prob(\abs{g_1}\ge1/2)>3/5$ for a standard Gaussian variable~$g_1$, the second fails with probability at most~$1/10$ by Markov's inequality, and the third fails with probability at most $Cm^{18}$. Hence $\Prob(\mathcal G)\ge1/2$ if $m_0$ is small enough. On~$\mathcal G$ and for $\tau\le2$, the first factor in the expectation in~\eqref{eq:small-freq} is at least $e^{-20}$, the second is at least $1-e^{-\tau^4m^4/192}\ge\tau^4m^4/384$, and the indicator equals one. Thus
+\begin{equation}\label{eq:negative}
+ \Lambda_\xi(\tau)-\Lambda_g(\tau)\le-c_0\tau^4m^4+C\tau^{20}m^{18}\le-\tfrac12c_0\tau^4m^4\qquad(0<\tau\le2)
+\end{equation}
+with an absolute constant $c_0>0$, if $m_0$ is small enough. Since $e^{-h^2\tau^2/2}\ge e^{-2h^2}$ for $\tau\le2$, the part of the integral~\eqref{eq:mellin} over $(0,2]$ is at most $-c'h^pe^{-2h^2}m^4$ for an absolute constant $c'>0$. For $2\le\tau\le m^{-1/2}$ we use~\eqref{eq:small-freq} without its first term and $e^{-h^2\tau^2/2}\le e^{-2h^2}$: this part of the integral is at most
+\begin{equation*}
+ Ch^pe^{-2h^2}m^{18}\int_2^{m^{-1/2}}\tau^{19+p}\,d\tau\le Ch^pe^{-2h^2}m^{8-p/2}\,.
+\end{equation*}
+
+\emph{Step 3: Frequencies $\tau\ge m^{-1/2}$.} Here we drop $\Lambda_g\ge0$ and bound $\Lambda_\xi(\tau)$ in two ways. The hypothesis on~$\norm A_{\op}$ allows us to use Lemma~\ref{lem:linear} with exponent~$24$ and width~$1/\tau$, which gives $\Lambda_\xi(\tau)\le C\max\{m,1/\tau\}^{24}\le Cm^{12}$. On the other hand,~\eqref{eq:lapabs} gives $\Lambda_\xi(\tau)\le C_*\tau^{-\gamma_*}+C_*e^{-b_*s}$. Since $\min\{y,y'+y''\}\le\sqrt{yy'}+y''$ for nonnegative numbers,
+\begin{equation*}
+ \Lambda_\xi(\tau)\le Cm^6\tau^{-\gamma_*/2}+C_*e^{-b_*s}\,.
+\end{equation*}
+Because $p<\gamma_*/2$ and $m^{-1/2}\ge2$, the first term contributes at most $Ch^pe^{-2h^2}m^6$ to~\eqref{eq:mellin}. The second contributes at most $C_*e^{-b_*s}$, since the measure in~\eqref{eq:mellin} has mass one.
+
+\emph{Step 4: Conclusion.} Adding the three contributions,
+\begin{equation*}
+ \E F_h(A\xi)-\E F_h(Ag)\le h^pe^{-2h^2}\bigl(-c'm^4+Cm^{8-p/2}+Cm^6\bigr)+C_*e^{-b_*s}\,.
+\end{equation*}
+For $m\le m_0$ with $m_0$ small enough the bracket is negative, which proves~\eqref{eq:cmp} with $c=b_*$.
+\end{proof}
+
+\subsection{Tensors with a dominant direction}
+
+\begin{lemma}[Fourth moment]\label{lem:fourth}
+Let $A$ be an $n\times n$ random matrix with independent entries, each of which is either uniform on~$\{-1,1\}$ or standard Gaussian. Then
+\begin{equation}\label{eq:fourth}
+ \E\Bigl(\frac{\per A}{\sqrt{n!}}\Bigr)^4\le\binom{n+2}{2}\,,
+\end{equation}
+with equality if all entries are Gaussian.
+\end{lemma}
+
+\begin{proof}
+Expanding the fourth power gives a sum over quadruples $(\pi_1,\pi_2,\pi_3,\pi_4)$ of permutations of the expectations $\prod_{i=1}^n\E\prod_{\ell=1}^4A_{i,\pi_\ell(i)}$. The factor for row~$i$ vanishes unless the four values $\pi_\ell(i)$ are equal in pairs. If exactly two distinct values occur, the factor is one; if all four coincide, the factor is $1$ for a sign entry and $3$ for a Gaussian entry. It therefore suffices to treat the Gaussian case. There the factor for row~$i$ equals the number of ways to split $\{1,2,3,4\}$ into two pairs so that $\pi_\ell(i)$ is constant on each pair. Hence $\E(\per A)^4$ is the number of configurations consisting of a quadruple of permutations and, for each row, such a splitting.
+
+A splitting is determined by the index $j\in\{2,3,4\}$ paired with~$1$. A configuration thus divides the rows into three classes $R_2,R_3,R_4$, where $R_j$ consists of the rows in which $1$ is paired with~$j$. Fix the classes, of sizes $n_2,n_3,n_4$, and fix~$\pi_1$. For $\{j,j',j''\}=\{2,3,4\}$, on the rows of~$R_j$ the permutation $\pi_j$ agrees with~$\pi_1$, and $\pi_{j'}$ agrees with~$\pi_{j''}$. Since $\pi_{j'}$ maps $R_{j'}$ onto $\pi_1(R_{j'})$ and $\pi_{j''}$ maps $R_{j''}$ onto $\pi_1(R_{j''})$, their common restriction to~$R_j$ takes values in $\pi_1(R_j)$, and it may be any bijection from $R_j$ onto $\pi_1(R_j)$. Every choice of the three bijections gives a configuration. This leaves $n_2!\,n_3!\,n_4!$ choices. Multiplying by the number $n!/(n_2!\,n_3!\,n_4!)$ of ways to choose the classes and by the $n!$ choices of~$\pi_1$ gives $(n!)^2$ configurations for each triple $(n_2,n_3,n_4)$ of nonnegative integers with sum~$n$. There are $\binom{n+2}{2}$ such triples.
+\end{proof}
+
+\begin{lemma}[Dominant direction]\label{lem:dominant}
+There is an absolute constant $\varepsilon_0>0$ such that the following holds. Let $s,N\ge1$, let $T\in\cT_s(N)$ with $M=\norm T$, and suppose that the map $Ax=T[x]$ satisfies $\norm A_{\op}^2>M^2/48$. Then for independent Gaussian rows $g_1,\ldots,g_s$,
+\begin{equation}\label{eq:gain}
+ \E\bigl(T[g_1,\ldots,g_s]\bigr)^4\ge e^{\varepsilon_0s}M^4\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $Z=T[g_1,\ldots,g_s]$, let $v\in\R^N$ be a unit vector with $\norm{Av}^2=\norm A_{\op}^2$, fix $q=1/50$, and put
+\begin{equation*}
+ W=\prod_{i=1}^s\bigl(1+q(\langle v,g_i\rangle^2-1)\bigr)\,.
+\end{equation*}
+Since $\langle v,g_i\rangle^2-1$ has mean zero and variance~$2$, we have $\E W^2=(1+2q^2)^s$. For a standard Gaussian vector~$g$ in~$\R^N$, $\E[gg^\top(1+q(\langle v,g\rangle^2-1))]=I+2qvv^\top$. Expanding $Z^2$ and using the independence of the rows,
+\begin{equation*}
+ \E[Z^2W]=\bigl\langle T,(I+2qvv^\top)^{\otimes s}\,T\bigr\rangle\,.
+\end{equation*}
+To evaluate the right side, let $f_1=v,f_2,\ldots,f_N$ be an orthonormal basis of~$\R^N$ and let $\widetilde T_{j_1\cdots j_s}=T[f_{j_1},\ldots,f_{j_s}]$ be the entries of~$T$ in this basis. The array~$\widetilde T$ is symmetric and $\sum_J\widetilde T_J^2=M^2$, where $J=(j_1,\ldots,j_s)$ ranges over~$[N]^s$. Writing $N_1(J)$ for the number of entries of~$J$ equal to~$1$, we get
+\begin{equation*}
+ \E[Z^2W]=\sum_J\widetilde T_J^2\,(1+2q)^{N_1(J)}\ge M^2(1+2q)^{\sum_J\widetilde T_J^2N_1(J)/M^2}
+\end{equation*}
+by Jensen's inequality for the probability weights $\widetilde T_J^2/M^2$. By the symmetry of~$\widetilde T$,
+\begin{equation*}
+ \sum_J\widetilde T_J^2\,N_1(J)=s\sum_{J:\,j_1=1}\widetilde T_J^2=s\norm{T[v]}^2=s\norm{Av}^2>\frac{sM^2}{48}\,.
+\end{equation*}
+Hence $\E[Z^2W]\ge M^2(1+2q)^{s/48}$, and the Cauchy--Schwarz inequality gives
+\begin{equation*}
+ \E Z^4\ge\frac{(\E[Z^2W])^2}{\E W^2}\ge M^4\Bigl(\frac{(1+2q)^{1/24}}{1+2q^2}\Bigr)^s\,.
+\end{equation*}
+For $q=1/50$ the quantity in brackets exceeds one, since $\frac1{24}\log(1.04)>0.0016$ and $\log(1.0008)<0.0008$.
+\end{proof}
+
+\subsection{Gaussian rows}
+
+After all the rows have been replaced, we need a bound for the Gaussian permanent. The following lemma is a consequence of the real case of the anticoncentration theorem of Koehler and Leung, \cite[Theorem~1.1]{KL}, which states that $\sup_z\Prob(\abs{\per G_n-z}\le\varepsilon\sqrt{n!})\le Cn^{3/4}\varepsilon$ for all $\varepsilon>0$. Since that work has not yet appeared, Appendix~\ref{app:gauss} contains a short proof of the lemma along the lines of their argument.
+
+\begin{lemma}[Gaussian input]\label{lem:gauss}
+Let $G_n$ be an $n\times n$ matrix with independent standard Gaussian entries. For every $0<p'<1$ there is a constant~$C_{p'}$ such that for all $n\ge1$,
+\begin{equation}\label{eq:gauss}
+ \E\Bigl\lvert\frac{\per G_n}{\sqrt{n!}}\Bigr\rvert^{-p'}\le C_{p'}\,n\,.
+\end{equation}
+\end{lemma}
+
+\subsection{Proof of the rectangular estimate}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rect}]
+If $d=n$, then $\norm{T_n}=\norm{P_n}=1$ and the left side of~\eqref{eq:rect} is at most~$h^p$. Let $1\le d<n$, put $s=d+1$, let $\varepsilon_0$ be the constant of Lemma~\ref{lem:dominant}, and set
+\begin{equation*}
+ H=\max\bigl\{h,e^{-\varepsilon_0s/16}\bigr\}\,.
+\end{equation*}
+Let $g_1,\ldots,g_n$ be independent Gaussian rows, independent of the sign rows. For $0\le k\le n-d$ consider the tensor
+\begin{equation*}
+ T^{(k)}=P_n[\xi_1,\ldots,\xi_k,g_{k+1},\ldots,g_{n-d}]\in\cT_d(n)\,,
+\end{equation*}
+so that $T^{(n-d)}=T_d$ and $T^{(0)}$ involves only Gaussian rows.
+
+\emph{Step 1: One replacement.} Fix $1\le k\le n-d$ and let $S=P_n[\xi_1,\ldots,\xi_{k-1},g_{k+1},\ldots,g_{n-d}]\in\cT_s(n)$. Then $T^{(k)}=S[\xi_k]$ and $T^{(k-1)}=S[g_k]$, where $\xi_k$ and~$g_k$ are independent of~$S$. Write $Ax=S[x]$ and $M=\norm S$, and consider the difference
+\begin{equation*}
+ \Delta(S)=\E\bigl[F_H(S[\xi_k])\mid S\bigr]-\E\bigl[F_H(S[g_k])\mid S\bigr]\,.
+\end{equation*}
+If $\norm A_{\op}^2\le M^2/48$, Lemma~\ref{lem:replace} gives $\Delta(S)\le Ce^{-cs}$. If $M<e^{-\varepsilon_0s/8}$, we use $F_H\le1$, the inequality $1-(1+y)^{-p/2}\le py/2$ and~\eqref{eq:isotropy} to get
+\begin{equation*}
+ \Delta(S)\le1-\E\bigl[F_H(S[g_k])\mid S\bigr]\le\frac{pM^2}{2H^2}\le\frac p2\,e^{-\varepsilon_0s/8}\,.
+\end{equation*}
+On the remaining event $\mathcal E=\{\norm A_{\op}^2>M^2/48,\ M\ge e^{-\varepsilon_0s/8}\}$ we use $\Delta(S)\le1$ and bound the probability. Let $Z=S[g_1',\ldots,g_s']$ for further independent Gaussian rows~$g_i'$. By~\eqref{eq:per-tensor}, $Z$ is $1/\sqrt{n!}$ times the permanent of an $n\times n$ matrix with independent sign or Gaussian entries, so $\E Z^4\le\binom{n+2}{2}$ by Lemma~\ref{lem:fourth}. On~$\mathcal E$, Lemma~\ref{lem:dominant} gives $\E[Z^4\mid S]\ge e^{\varepsilon_0s}M^4\ge e^{\varepsilon_0s/2}$. By Markov's inequality,
+\begin{equation*}
+ \Prob(\mathcal E)\le\binom{n+2}{2}e^{-\varepsilon_0s/2}\,.
+\end{equation*}
+Taking the expectation of~$\Delta(S)$ over the three cases, we find, for absolute constants $c_1>0$ and~$C$,
+\begin{equation*}
+ \E F_H\bigl(T^{(k)}\bigr)\le\E F_H\bigl(T^{(k-1)}\bigr)+Cn^2e^{-c_1d}\,.
+\end{equation*}
+
+\emph{Step 2: The Gaussian tensor.} Summing over~$k$ gives $\E F_H(T_d)\le\E F_H(T^{(0)})+Cn^3e^{-c_1d}$. Let $W=T^{(0)}[g_{n-d+1},\ldots,g_n]$, which equals $\per G_n/\sqrt{n!}$ for a Gaussian matrix~$G_n$. By~\eqref{eq:isotropy}, $\E[W^2\mid T^{(0)}]=\norm{T^{(0)}}^2$. The function $y\mapsto(1+y/H^2)^{-p/2}$ is convex on $[0,\infty)$, so Jensen's inequality and Lemma~\ref{lem:gauss} give
+\begin{equation*}
+ \E F_H\bigl(T^{(0)}\bigr)\le\E\bigl(1+W^2/H^2\bigr)^{-p/2}\le H^p\,\E\abs W^{-p}\le C_pnH^p\,.
+\end{equation*}
+
+\emph{Step 3: Conclusion.} Since $h\le H$, we have $F_H(T_d)\ge2^{-p/2}$ on the event $\{\norm{T_d}\le h\}$. Hence
+\begin{equation*}
+ \Prob\bigl(\norm{T_d}\le h\bigr)\le2^{p/2}\,\E F_H(T_d)\le Cn^3\bigl(H^p+e^{-c_1d}\bigr)\le Cn^3\bigl(h^p+e^{-p\varepsilon_0d/16}+e^{-c_1d}\bigr)\,,
+\end{equation*}
+which is~\eqref{eq:rect} with $b=\min\{c_1,p\varepsilon_0/16\}$.
+\end{proof}
+
+\section{The completion estimate}\label{sec:completion}
+
+In this section we prove Proposition~\ref{prop:completion} by induction on the order~$d$. Fix $d,N\ge1$ and a tensor $T\in\cT_d(N)$ with $\norm T=1$, let $\xi_1,\ldots,\xi_d$ be independent sign rows, and put
+\begin{equation*}
+ U_s=T[\xi_1,\ldots,\xi_{d-s}]\in\cT_s(N)\,,\qquad M_s=\norm{U_s}\qquad(0\le s\le d)\,.
+\end{equation*}
+Thus $U_d=T$, $M_d=1$, the index~$s$ is the number of rows that remain to be contracted, and the target is the probability that the scalar~$U_0$ lies within~$h$ of a given point~$z$.
+
+The induction follows the recursive scheme of~\cite[Section~2]{HKS}. Each contraction $U_s\mapsto U_{s-1}=U_s[\xi_{d-s+1}]$ is controlled by Corollary~\ref{cor:one}: either the norm drops by a factor that has a polynomial small ball bound, or we gain the factor $e^{-b_*s}$ together with an average over a sparse row in place of the sign row. In the second case the symmetry of~$T$ lets us move the sparse row to the front, contract it first, and apply the induction hypothesis to the $d-s$ sign rows that remain (Lemma~\ref{lem:move}). The factors $e^{-b_*s}$ are summable, and their sum over $s>t$ is small when $t$ is large; this controls the norm~$M_t$ (Lemma~\ref{lem:norm-t}). For the last $t$ contractions no small factor is available from the order. There we use that a nonzero tensor survives $t$ contractions with a probability bounded below (Lemma~\ref{lem:survive}), and we treat separately the tensors that are concentrated on tuples meeting a few indices (Lemma~\ref{lem:few}).
+
+\paragraph{The induction hypothesis.}
+For $a,k>0$, $B,D\ge1$ and an integer $d'\ge1$, we say that \emph{the completion estimate holds at order~$d'$ with parameters $(a,k,B,D)$} if~\eqref{eq:completion} holds with these constants for all $N\ge1$, every $T'\in\cT_{d'}(N)$ with $\norm{T'}=1$, and every $h>0$.
+
+\subsection{Moving rows to the front}
+
+For $1\le s\le d$, admissible laws $\mu_1,\ldots,\mu_s$ and $r>0$, let
+\begin{equation}\label{eq:defG}
+ G_{d,s}(r;\mu_1,\ldots,\mu_s)=\E\exp\Bigl(-\frac{\abs{U_s[y_1,\ldots,y_s]}^2}{2r^2}\Bigr)\,,
+\end{equation}
+where $y_1,\ldots,y_s$ are independent rows with laws $\mu_1,\ldots,\mu_s$, independent of the sign rows. This quantity depends on~$T$, is nondecreasing in~$r$, and is at most one. It dominates the averages~$J_\theta$ that Corollary~\ref{cor:one} produces. Indeed, let $A_sx=U_s[x]$ and let $y_1=Y_\theta$ be a sparse row and $y_2,\ldots,y_s$ sign rows. Conditionally on $U_s$ and~$y_1$, the scalar $U_s[y_1,\ldots,y_s]$ has second moment $\norm{U_s[y_1]}^2$ by~\eqref{eq:isotropy}, and Jensen's inequality for the convex function $y\mapsto e^{-y/(2r^2)}$ gives
+\begin{equation}\label{eq:completeJ}
+ \E J_\theta(A_s,r)\le G_{d,s}(r;\nu_\theta,\mu_\pm,\ldots,\mu_\pm)\,.
+\end{equation}
+
+\begin{lemma}[Moving rows to the front]\label{lem:move}
+Let $\cL$ be a finite set of admissible laws. There exist constants $a_0\in(0,1]$, $\lambda>0$ and $L\ge1$, depending only on~$\cL$, with the following property. Let $0<a\le a_0$, $k>0$, $B,D\ge1$ and $d\ge1$, and suppose that the completion estimate holds with parameters $(a,k,B,D)$ at every order~$d'$ with $1\le d'<d$. Then for all $N\ge1$, every $T\in\cT_d(N)$ with $\norm T=1$, all $1\le s\le d$, all $\mu_1,\ldots,\mu_s\in\cL$ and all $r>0$,
+\begin{equation}\label{eq:G}
+ G_{d,s}(r;\mu_1,\ldots,\mu_s)\le Be^{-k(d-s)}+Le^{-\lambda(d-s)}+L^sD^{d-s}r^a\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\cL$ is finite, Lemma~\ref{lem:one} provides constants $C_\cL\ge1$ and $b_\cL,\gamma_\cL>0$ such that~\eqref{eq:abs} holds with these constants for every law in~$\cL$. Put $\lambda=\min\{b_\cL,\gamma_\cL\}$ and $a_0=\min\{1,\lambda/2\}$. For $s=d$ the right side of~\eqref{eq:G} is at least $L\ge1$, so let $s<d$.
+
+By the symmetry of~$T$ we have $U_s[y_1,\ldots,y_s]=T[y_1,\ldots,y_s,\xi_1,\ldots,\xi_{d-s}]$, and we contract the rows~$y_i$ first. Let $V_i=T[y_1,\ldots,y_i]\in\cT_{d-i}(N)$ for $0\le i\le s$, so that $V_0=T$. The $i$th contraction acts on the tensor $V_{i-1}$ of order $j_i=d-i+1$. On the event $\{V_{i-1}\ne0\}$ let $\rho_i=\norm{V_i}/\norm{V_{i-1}}$. By~\eqref{eq:abs} with $z=0$, for every $v>0$,
+\begin{equation}\label{eq:ratio-tail}
+ \Prob\bigl(\rho_i\le v\mid y_1,\ldots,y_{i-1}\bigr)\le C_\cL\bigl(v^{\gamma_\cL}+e^{-b_\cL j_i}\bigr)\qquad\text{on }\{V_{i-1}\ne0\}\,.
+\end{equation}
+Let $\mathcal S$ be the event that $V_{i-1}\ne0$ and $\rho_i\ge e^{-j_i}$ for all $1\le i\le s$. Taking $v=e^{-j_i}$ in~\eqref{eq:ratio-tail} and summing over~$i$, where $j_i$ ranges over $d-s+1,\ldots,d$,
+\begin{equation}\label{eq:fail}
+ \Prob(\mathcal S^c)\le\sum_{j=d-s+1}^d2C_\cL e^{-\lambda j}\le L_1e^{-\lambda(d-s)}\,,\qquad L_1=\frac{2C_\cL}{1-e^{-\lambda}}\,.
+\end{equation}
+For $e^{-j_i}\le v\le1$ the right side of~\eqref{eq:ratio-tail} is at most $2C_\cL v^\lambda$. Hence, for $0<a\le a_0$, on $\{V_{i-1}\ne0\}$,
+\begin{align*}
+ \E\bigl[\rho_i^{-a}\one_{\{\rho_i\ge e^{-j_i}\}}\bigm|y_1,\ldots,y_{i-1}\bigr]
+ &\le1+\int_1^\infty\Prob\bigl(\rho_i\le\tau^{-1/a}\mid y_1,\ldots,y_{i-1}\bigr)\one_{\{\tau^{-1/a}\ge e^{-j_i}\}}\,d\tau\\
+ &\le1+2C_\cL\int_1^\infty\tau^{-\lambda/a}\,d\tau\,,
+\end{align*}
+and the right side is at most $L_0:=1+2C_\cL$ because $\lambda/a\ge2$. Let $\varrho=\norm{V_s}$, which equals $\rho_1\cdots\rho_s$ on~$\mathcal S$. Conditioning successively on $y_1,\ldots,y_{s-1}$, we obtain
+\begin{equation}\label{eq:neg-moment}
+ \E\bigl[\varrho^{-a}\one_{\mathcal S}\bigr]\le L_0^s\,.
+\end{equation}
+
+On~$\mathcal S$ the tensor $V_s/\varrho\in\cT_{d-s}(N)$ has unit norm, and $1\le d-s<d$. By hypothesis, the completion estimate applies to it, conditionally on $y_1,\ldots,y_s$, with the sign rows $\xi_1,\ldots,\xi_{d-s}$. Writing $X=U_s[y_1,\ldots,y_s]=V_s[\xi_1,\ldots,\xi_{d-s}]$, we get from~\eqref{eq:fail} and~\eqref{eq:neg-moment}, for every $w>0$,
+\begin{equation*}
+ \Prob\bigl(\abs X\le w\bigr)\le\Prob(\mathcal S^c)+\E\Bigl[\one_{\mathcal S}\Bigl(Be^{-k(d-s)}+D^{d-s}\frac{w^a}{\varrho^a}\Bigr)\Bigr]\le L_1e^{-\lambda(d-s)}+Be^{-k(d-s)}+L_0^sD^{d-s}w^a\,.
+\end{equation*}
+Finally $G_{d,s}(r;\mu_1,\ldots,\mu_s)=\int_0^\infty\Prob(\abs X\le\tau r)\,\tau e^{-\tau^2/2}\,d\tau$, as in the proof of Corollary~\ref{cor:one}. The measure $\tau e^{-\tau^2/2}\,d\tau$ has mass one, and $\int_0^\infty\tau^{1+a}e^{-\tau^2/2}\,d\tau\le3$ for $0<a\le1$. This proves~\eqref{eq:G} with $L=\max\{L_1,3L_0\}$.
+\end{proof}
+
+\subsection{The norm with several rows left}
+
+Recall that $(C_*,b_*,\gamma_*,\theta_*)$ are the constants of Corollary~\ref{cor:one} for the sign law. The next lemma bounds the probability that the norm~$M_t$ is small, for a fixed number~$t$ of remaining rows. Its constant term carries the factor
+\begin{equation}\label{eq:sigma-t}
+ \sigma_t=\sum_{s>t}C_*e^{-b_*s/2}\,,
+\end{equation}
+which tends to zero as $t\to\infty$.
+
+\begin{lemma}\label{lem:norm-t}
+Let $\cL$ be a finite set of admissible laws containing $\mu_\pm$ and~$\nu_{\theta_*}$, and let $a_0,\lambda,L$ be the constants of Lemma~\ref{lem:move} for~$\cL$. For every integer $t\ge1$ there exist constants $\Lambda_t<\infty$ and $D_0\ge1$, depending only on $t$ and~$L$, with the following property. Let $0<a\le\min\{a_0,\gamma_*/2\}$, $0<k\le\min\{b_*/2,\lambda\}$, $B\ge1$, $D\ge D_0$ and $d>t$, and suppose that the completion estimate holds with parameters $(a,k,B,D)$ at every order~$d'$ with $1\le d'<d$. Then for all $N\ge1$, every $T\in\cT_d(N)$ with $\norm T=1$, and all $r>0$,
+\begin{equation}\label{eq:Pt}
+ \Prob\bigl(M_t\le r\bigr)\le\sigma_t\,(B+L)\,e^{-kd}+\Lambda_tD^{d-t-1}r^a\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $P_s(r)=\Prob(M_s\le r)$ for $0\le s\le d$, and let $G_{d,s}(r)$ denote the quantity~\eqref{eq:defG} for the laws $(\nu_{\theta_*},\mu_\pm,\ldots,\mu_\pm)$.
+
+\emph{Step 1: A recursion.} Let $1\le s\le d$. Conditionally on $\xi_1,\ldots,\xi_{d-s}$, the tensor $U_{s-1}=U_s[\xi_{d-s+1}]$ is the image of a sign row under the map $A_sx=U_s[x]$, and~\eqref{eq:combined} with $z=0$ gives
+\begin{equation*}
+ \Prob\bigl(M_{s-1}\le r\mid U_s\bigr)\le\min\bigl\{1,C_*(r/M_s)^{\gamma_*}\bigr\}+C_*e^{-b_*s}J_{\theta_*}\bigl(A_s,C_*e^{2s}r\bigr)\,.
+\end{equation*}
+We take expectations. For the first term we use $\E\min\{1,Y\}=\int_0^1\Prob(Y>v)\,dv$ for a nonnegative random variable~$Y$; the event $\{C_*(r/M_s)^{\gamma_*}>v\}$ is the event $\{M_s<C_0rv^{-1/\gamma_*}\}$, where $C_0=C_*^{1/\gamma_*}$. For the second term we use~\eqref{eq:completeJ}. With the operator
+\begin{equation*}
+ (\cK f)(r)=\int_0^1f\bigl(C_0\,r\,v^{-1/\gamma_*}\bigr)\,dv\,,
+\end{equation*}
+acting on nonnegative nondecreasing functions on~$(0,\infty)$, this gives
+\begin{equation}\label{eq:step}
+ P_{s-1}(r)\le(\cK P_s)(r)+C_*e^{-b_*s}\,G_{d,s}\bigl(C_*e^{2s}r\bigr)\qquad(1\le s\le d)\,.
+\end{equation}
+The operator~$\cK$ is linear and monotone, it fixes the constant functions, and $\cK(r^a)=K_ar^a$ for $0<a<\gamma_*$, where $K_a=C_0^a/(1-a/\gamma_*)$. It is essential for the induction that the first term of~\eqref{eq:combined} is a minimum with one: this is why $\cK$ fixes constants, so that the terms of our bounds that do not depend on~$r$ are not amplified when~\eqref{eq:step} is iterated.
+
+\emph{Step 2: Iteration.} Since $M_d=1$, we have $P_d(r)=\one_{\{r\ge1\}}\le r^a$. Iterating~\eqref{eq:step} from $s=d$ down to $s=t+1$ gives
+\begin{equation}\label{eq:iterated}
+ P_t(r)\le K_a^{d-t}r^a+\sum_{s=t+1}^d\cK^{s-t-1}\Bigl[C_*e^{-b_*s}\,G_{d,s}\bigl(C_*e^{2s}\,\cdot\,\bigr)\Bigr](r)\,.
+\end{equation}
+By Lemma~\ref{lem:move} and $k\le\lambda$, we have $G_{d,s}(r')\le(B+L)e^{-k(d-s)}+L^sD^{d-s}(r')^a$ for all $r'>0$. Since $k\le b_*/2$, the part of the $s$th summand in~\eqref{eq:iterated} that does not depend on~$r$ is at most
+\begin{equation*}
+ C_*e^{-b_*s}(B+L)e^{-k(d-s)}\le C_*e^{-b_*s/2}(B+L)e^{-kd}\,,
+\end{equation*}
+and the sum of these terms over $s>t$ is at most $\sigma_t(B+L)e^{-kd}$. The remaining parts are multiples of~$r^a$, and the total coefficient of~$r^a$ in~\eqref{eq:iterated} is at most
+\begin{equation*}
+ K_a^{d-t}+\sum_{s=t+1}^dC_*^{1+a}\,e^{2as}\,L^s\,K_a^{s-t-1}\,D^{d-s}\,.
+\end{equation*}
+For $a\le\gamma_*/2$ we have $K_a\le2C_*^{1/2}$. Let $D_0=4C_*^{1/2}Le^2$, so that $D\ge D_0$ implies $D\ge2K_aLe^{2a}$ and $D\ge K_a$. Writing $s=t+1+i$, the $s$th term of the sum is at most $C_*^2(Le^2)^{t+1}2^{-i}D^{d-t-1}$, and $K_a^{d-t}\le K_aD^{d-t-1}$. Thus~\eqref{eq:Pt} holds with $\Lambda_t=2C_*^{1/2}+2C_*^2(Le^2)^{t+1}$.
+\end{proof}
+
+\subsection{The last rows}
+
+For the last $t$ contractions we first show that a tensor of norm much larger than~$h$ leads, with a probability bounded below, to a scalar outside any given interval of length~$2h$.
+
+\begin{lemma}[Survival]\label{lem:survive}
+There is an absolute constant $\delta_0\in(0,1)$ with the following property. Let $t\ge1$ and $H_*(t)=2\exp\bigl(\sum_{j=2}^tj\bigr)$. For all $d\ge t$, $N\ge1$, $T\in\cT_d(N)$ with $\norm T=1$, $z\in\R$ and $h>0$,
+\begin{equation}\label{eq:survival}
+ \Prob\bigl(\abs{U_0-z}\le h\bigm|\xi_1,\ldots,\xi_{d-t}\bigr)\le1-\delta_0\qquad\text{on the event }\{M_t>H_*(t)h\}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\xi$ be a sign row and $A$ a linear map with columns~$a_j$ and $\norm A_{\HS}=1$. Expanding the fourth power,
+\begin{equation*}
+ \E\norm{A\xi}^4=\Bigl(\sum_j\norm{a_j}^2\Bigr)^2+2\sum_{i\ne j}\langle a_i,a_j\rangle^2\le3\,.
+\end{equation*}
+Since $\E\norm{A\xi}^2=1$ and the event $\{\norm{A\xi}\le\frac12\}$ contributes at most~$\frac14$ to this expectation, the Cauchy--Schwarz inequality gives
+\begin{equation*}
+ \tfrac34\le\E\bigl[\norm{A\xi}^2\one_{\{\norm{A\xi}>1/2\}}\bigr]\le\bigl(3\,\Prob\bigl(\norm{A\xi}>\tfrac12\bigr)\bigr)^{1/2}\,.
+\end{equation*}
+By homogeneity,
+\begin{equation}\label{eq:pz}
+ \Prob\bigl(\norm{A\xi}>\tfrac12\norm A_{\HS}\bigr)\ge\tfrac3{16}
+\end{equation}
+for every nonzero linear map~$A$. If $A$ takes values in~$\R$, then $A\xi$ is symmetric, so each of the events $\{A\xi>\frac12\norm A_{\HS}\}$ and $\{A\xi<-\frac12\norm A_{\HS}\}$ has probability at least~$3/32$. Choosing the event on the side opposite to~$z$, we get, for every $z\in\R$,
+\begin{equation}\label{eq:pz-scalar}
+ \Prob\bigl(\abs{A\xi-z}>\tfrac12\norm A_{\HS}\bigr)\ge\tfrac3{32}\,.
+\end{equation}
+
+For $2\le j\le t$, consider the contraction $U_j\mapsto U_{j-1}$ and say that it \emph{fails} if $M_{j-1}<e^{-j}M_j$. By~\eqref{eq:pz}, since $e^{-j}\le1/2$, and by~\eqref{eq:abs} for the sign law, the conditional probability of failure given $\xi_1,\ldots,\xi_{d-j}$ is at most
+\begin{equation*}
+ q_j=\min\bigl\{\tfrac{13}{16},\,C_*\bigl(e^{-\gamma_*j}+e^{-b_*j}\bigr)\bigr\}
+\end{equation*}
+on the event $\{M_j>0\}$. Since $q_j<1$ and $\sum_jq_j<\infty$, the number $\delta_0=\frac3{32}\prod_{j\ge2}(1-q_j)$ is positive. On the event $\{M_t>H_*(t)h\}$, with conditional probability at least $\prod_{j=2}^t(1-q_j)$ none of the contractions with $2\le j\le t$ fails, and then $M_1\ge\exp(-\sum_{j=2}^tj)M_t>2h$. Given this, the last contraction $U_0=\langle U_1,\xi_d\rangle$ satisfies $\abs{U_0-z}>M_1/2>h$ with conditional probability at least~$3/32$, by~\eqref{eq:pz-scalar}.
+\end{proof}
+
+Lemma~\ref{lem:survive} is of no use for a tensor~$U_t$ whose norm is comparable to~$h$, and it gives only a constant factor in general. To close the induction we need to compare the event $\{\abs{U_0-z}\le h\}$ with averages of the form~\eqref{eq:defG}, to which Lemma~\ref{lem:move} applies. A direct comparison fails for tensors concentrated on tuples meeting a few indices: a tensor may have many entries of size~$h$, all of whose index tuples contain one fixed index. We therefore measure how much of a tensor remains after deleting every tuple that meets a small set of indices.
+
+For a tensor~$V$ of order $s\ge1$ and a set $J\subseteq[N]$, let $V^{\setminus J}$ be the tensor obtained from~$V$ by replacing with zero every entry whose index tuple meets~$J$. Given $z\in\R$, $h>0$, integers $m_1,\ldots,m_t\ge0$ and reals $H_1,\ldots,H_t>0$, define the events
+\begin{align*}
+ \cB_0&=\bigl\{\abs{U_0-z}\le h\bigr\}\,,\\
+ \cB_s&=\bigl\{\text{there is }J\subseteq[N]\text{ with }\abs J\le m_s\text{ and }\norm{U_s^{\setminus J}}\le H_sh\bigr\}\qquad(1\le s\le t)\,.
+\end{align*}
+
+\begin{lemma}[Tensors concentrated on few indices]\label{lem:few}
+For every integer $t\ge1$ and every $\eta\in(0,1)$ there exist integers $m_1,\ldots,m_t\ge0$, reals $H_1,\ldots,H_t\ge1$, a finite set~$\cL_0$ of admissible laws and a constant $\Omega\ge1$, all depending only on $t$ and~$\eta$, such that the following holds for all $d\ge t$, $N\ge1$, $T\in\cT_d(N)$ with $\norm T=1$, $z\in\R$ and $h>0$. For each $1\le s\le t$ there are laws $\mu_1,\ldots,\mu_s\in\cL_0$ with
+\begin{equation}\label{eq:transition}
+ \Prob\bigl(\cB_{s-1}\cap\cB_s^c\bigr)\le\eta\,G_{d,s}(\Omega h;\mu_1,\ldots,\mu_s)\,,
+\end{equation}
+and there are laws $\mu_1',\ldots,\mu_t'\in\cL_0$ with
+\begin{equation}\label{eq:sparse}
+ \Prob(\cB_t)\le(1+\eta)\,G_{d,t}(\Omega h;\mu_1',\ldots,\mu_t')\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: Choice of the parameters.} Put $m_0=0$ and $H_0=1$. For $s=1,\ldots,t$ in turn, let
+\begin{equation*}
+ q_s=2^{-(s-1)m_{s-1}-s}\,,
+\end{equation*}
+let $K_s<\infty$ and $\theta_s\in(0,1/4]$ be the constants $K$ and~$\theta$ of Lemma~\ref{lem:relative}\,(ii) for the sign law, with $\eta q_s$ in place of~$\eta$, and set
+\begin{equation*}
+ L_s=\lceil2^sK_s\rceil\,,\qquad m_s=m_{s-1}+sL_s\,,\qquad H_s=L_s^{1/2}H_{s-1}\,.
+\end{equation*}
+The order of these choices matters: $q_s$ is fixed before~$K_s$, and $K_s$ before $m_s$ and~$H_s$.
+
+\emph{Step 2: Masks.} Fix $1\le s\le t$ and write $x=\xi_{d-s+1}$, so that $U_{s-1}=U_s[x]$ and $x$ is a sign row independent of~$U_s$. If $s\ge2$, let $\Gamma_2,\ldots,\Gamma_s$ be independent random subsets of~$[N]$, independent of all the rows, each containing every index independently with probability~$1/2$. For a tensor~$V$ of order~$s-1$ let $\Pi V$ be the tensor with entries
+\begin{equation*}
+ (\Pi V)_{i_2\cdots i_s}=V_{i_2\cdots i_s}\prod_{k=2}^s\one_{\{i_k\in\Gamma_k\}}\,;
+\end{equation*}
+if $s=1$, let $\Pi$ be the identity. Let $A$ be the linear map $Ay=\Pi(U_s[y])$ from~$\R^N$ to the space of all tensors of order~$s-1$, with columns $a_j=\Pi(U_s[e_j])$. It depends on $U_s$ and the masks~$\Gamma_k$. Let $z_1=z$ and $z_s=0$ for $s\ge2$, and consider the event
+\begin{equation}\label{eq:mask}
+ \mathcal A=\Bigl\{\norm{Ax-z_s}\le H_{s-1}h\Bigr\}\cap\Bigl\{\sum_{j=1}^N\min\Bigl\{1,\frac{\norm{a_j}^2}{(H_{s-1}h)^2}\Bigr\}\ge K_s\Bigr\}\,.
+\end{equation}
+We claim that
+\begin{equation}\label{eq:mask-claim}
+ \Prob\bigl(\mathcal A\bigm|\xi_1,\ldots,\xi_d\bigr)\ge q_s\qquad\text{on the event }\cB_{s-1}\cap\cB_s^c\,,
+\end{equation}
+where the conditional probability refers to the masks only.
+
+\emph{Step 3: A packing of weights.} Assume that $\cB_{s-1}\cap\cB_s^c$ occurs. Let $J$ be a set witnessing~$\cB_{s-1}$ if $s\ge2$, and $J=\emptyset$ if $s=1$; thus $\abs J\le m_{s-1}$. For an $s$-tuple $I$ of indices that does not meet~$J$, let $\beta_I=\abs{(U_s)_I}^2/(H_{s-1}h)^2$. We show that there are weights $w_I\ge0$ on these tuples with
+\begin{equation}\label{eq:pack}
+ w_I\le\beta_I\,,\qquad\sum_Iw_I=L_s\,,\qquad\sum_{I\ni j}w_I\le1\quad\text{for every }j\in[N]\,,
+\end{equation}
+where $I\ni j$ means that $j$ is one of the entries of~$I$. Consider weights that satisfy the first and third conditions and have maximal total weight, and suppose that this total is less than~$L_s$. Let $J'$ be the set of indices~$j$ with $\sum_{I\ni j}w_I=1$. Since $\beta_I=0$ unless the entries of~$I$ are distinct, $\abs{J'}\le s\sum_Iw_I<sL_s$. If a tuple~$I$ meets neither $J$ nor~$J'$, then $w_I=\beta_I$, since otherwise $w_I$ could be increased. Therefore
+\begin{equation*}
+ \bigl\lVert U_s^{\setminus(J\cup J')}\bigr\rVert^2=(H_{s-1}h)^2\sum_{I\cap(J\cup J')=\emptyset}\beta_I\le(H_{s-1}h)^2L_s=(H_sh)^2\,,
+\end{equation*}
+while $\abs{J\cup J'}\le m_{s-1}+sL_s=m_s$. This contradicts~$\cB_s^c$. Hence the maximal total weight is at least~$L_s$, and multiplying the weights by a constant factor gives~\eqref{eq:pack}.
+
+\emph{Step 4: Proof of~\eqref{eq:mask-claim}.} For $s=1$ there are no masks, the first event in~\eqref{eq:mask} is~$\cB_0$, and $\sum_j\min\{1,\norm{a_j}^2/h^2\}\ge\sum_jw_j=L_1\ge K_1$ by~\eqref{eq:pack}, so $\mathcal A$ occurs. Let $s\ge2$. With probability at least $2^{-(s-1)m_{s-1}}$ none of the $s-1$ masks meets~$J$. In this case every tuple retained by~$\Pi$ avoids~$J$, so $\norm{Ax}=\norm{\Pi U_{s-1}}\le\norm{U_{s-1}^{\setminus J}}\le H_{s-1}h$, which is the first event in~\eqref{eq:mask}. Conditionally on this, the restrictions of the masks to the complement of~$J$ are still independent and uniform. Say that a tuple $I=(i_1,\ldots,i_s)$ \emph{survives} if $i_k\in\Gamma_k$ for $2\le k\le s$. Each tuple avoiding~$J$ survives with conditional probability $2^{-(s-1)}$, so the total surviving weight has conditional mean $2^{-(s-1)}L_s$. Since it never exceeds~$L_s$, it is at least $2^{-s}L_s\ge K_s$ with conditional probability at least~$2^{-s}$. Finally, for $j\in[N]$ let $W_j$ be the sum of~$w_I$ over the surviving tuples with first entry $i_1=j$. Then $W_j\le1$ by the third condition in~\eqref{eq:pack}, and $W_j\le\norm{a_j}^2/(H_{s-1}h)^2$ by the first. Hence the sum in~\eqref{eq:mask} is at least $\sum_jW_j$, the total surviving weight. This proves~\eqref{eq:mask-claim}, since $q_s=2^{-(s-1)m_{s-1}}\,2^{-s}$.
+
+\emph{Step 5: Proof of~\eqref{eq:transition}.} Taking expectations in~\eqref{eq:mask-claim} gives $q_s\Prob(\cB_{s-1}\cap\cB_s^c)\le\Prob(\mathcal A)$. To bound $\Prob(\mathcal A)$ we condition on $U_s$ and the masks. This fixes the map~$A$, and $x$ is a sign row independent of them. The second event in~\eqref{eq:mask} does not involve~$x$, and when it occurs, Lemma~\ref{lem:relative}\,(ii) and the choice of $K_s$ and~$\theta_s$ give $\Prob(\norm{Ax-z_s}\le H_{s-1}h\mid U_s,\Gamma_2,\ldots,\Gamma_s)\le\eta q_sJ_{\theta_s}(A,H_{s-1}h)$. Therefore
+\begin{equation}\label{eq:after-relative}
+ \Prob\bigl(\cB_{s-1}\cap\cB_s^c\bigr)\le\eta\,\E\exp\Bigl(-\frac{\norm{\Pi(U_s[Y_{\theta_s}])}^2}{2(H_{s-1}h)^2}\Bigr)\,.
+\end{equation}
+For $s=1$ the right side is $\eta\,G_{d,1}(h;\nu_{\theta_1})$. For $s\ge2$, let $y_2,\ldots,y_s$ be independent rows with law~$\nu_{1/4}$, independent of everything else, and let $\tilde y_k$ be the row with entries $(\tilde y_k)_i=(y_k)_i\one_{\{i\in\Gamma_k\}}$. Contracting the $k$th slot of $\Pi(U_s[Y_{\theta_s}])$ with~$y_k$ for each~$k$ produces the scalar $U_s[Y_{\theta_s},\tilde y_2,\ldots,\tilde y_s]$. Because the rows~$y_k$ are independent and satisfy $\E y_ky_k^\top=I$, the conditional second moment of this scalar, given $U_s$, the masks and~$Y_{\theta_s}$, is $\norm{\Pi(U_s[Y_{\theta_s}])}^2$; this uses no symmetry of the masked tensor. By Jensen's inequality, the right side of~\eqref{eq:after-relative} is at most
+\begin{equation*}
+ \eta\,\E\exp\Bigl(-\frac{\abs{U_s[Y_{\theta_s},\tilde y_2,\ldots,\tilde y_s]}^2}{2(H_{s-1}h)^2}\Bigr)=\eta\,G_{d,s}\bigl(H_{s-1}h;\nu_{\theta_s},\nu_{1/8},\ldots,\nu_{1/8}\bigr)\,,
+\end{equation*}
+because the masked rows $\tilde y_k$ are independent rows with law~$\nu_{1/8}$. Since $G_{d,s}$ is nondecreasing in its first argument,~\eqref{eq:transition} holds for every $\Omega\ge H_{t-1}$.
+
+\emph{Step 6: Proof of~\eqref{eq:sparse}.} Let $\rho=\min\{1/4,\,1-(1+\eta)^{-1/(2tm_t)}\}$ and let $y_1,\ldots,y_t$ be independent rows with law~$\nu_\rho$, independent of the sign rows. Assume that $\cB_t$ occurs and let $J$ be a witnessing set, chosen as a function of~$U_t$. With conditional probability at least $(1-\rho)^{tm_t}\ge(1+\eta)^{-1/2}$, all entries of $y_1,\ldots,y_t$ with index in~$J$ vanish. Given this event, $U_t[y_1,\ldots,y_t]=U_t^{\setminus J}[y_1,\ldots,y_t]$, the entries outside~$J$ are still independent with law~$\nu_\rho$, and the conditional second moment of this scalar is $(4\rho)^t\norm{U_t^{\setminus J}}^2\le H_t^2h^2$. By Jensen's inequality, on~$\cB_t$,
+\begin{equation*}
+ \E\Bigl[\exp\Bigl(-\frac{\abs{U_t[y_1,\ldots,y_t]}^2}{2\Omega^2h^2}\Bigr)\Bigm|U_t\Bigr]\ge(1+\eta)^{-1/2}\exp\Bigl(-\frac{H_t^2}{2\Omega^2}\Bigr)\ge(1+\eta)^{-1}\,,
+\end{equation*}
+provided $\Omega\ge H_t/\sqrt{\log(1+\eta)}$. Taking expectations gives~\eqref{eq:sparse} with $\mu_i'=\nu_\rho$. We fix $\Omega=H_t/\sqrt{\log(1+\eta)}$ and $\cL_0=\{\nu_{\theta_1},\ldots,\nu_{\theta_t},\nu_{1/8},\nu_\rho\}$.
+\end{proof}
+
+\subsection{Closing the induction}
+
+\begin{proof}[Proof of Proposition~\ref{prop:completion}]
+We choose the constants in the following order.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\arabic{enumi})}}
+\item Let $\delta_0$ be the constant of Lemma~\ref{lem:survive}, and fix an integer $t\ge1$ such that the number~$\sigma_t$ in~\eqref{eq:sigma-t} satisfies $\sigma_t\le\delta_0/16$.
+\item Let $\eta=\delta_0/(4(t+1))$. Then $\omega:=(1-\delta_0)(1+\eta)+t\eta\le1-3\delta_0/4$.
+\item Let $m_s,H_s,\cL_0,\Omega$ be given by Lemma~\ref{lem:few} for this $t$ and~$\eta$, and let $\cL=\cL_0\cup\{\mu_\pm,\nu_{\theta_*}\}$.
+\item Let $a_0,\lambda,L$ be the constants of Lemma~\ref{lem:move} for~$\cL$. Fix $a=\min\{a_0,\gamma_*/2\}$, and fix $k$ with $0<k\le\min\{b_*/2,\lambda\}$ so small that $\omega e^{kt}\le1-\delta_0/2$.
+\item Let $B=\max\{e^{kt},16L/(7\delta_0)\}$.
+\item Let $\Lambda_t,D_0$ be the constants of Lemma~\ref{lem:norm-t}, and let $D=\max\{D_0,\Lambda_tH_*(t)^a+L^t\Omega^a\}$, with $H_*(t)$ as in Lemma~\ref{lem:survive}.
+\end{enumerate}
+All these constants are absolute. We prove by induction on~$d$ that the completion estimate holds at order~$d$ with parameters $(a,k,B,D)$. For $d\le t$ this is trivial, since $Be^{-kd}\ge Be^{-kt}\ge1$. Let $d>t$ and suppose that the completion estimate holds at all orders smaller than~$d$. Fix $N$, $T$, $z$ and~$h$, and let the events $\cB_0,\ldots,\cB_t$ be defined with the parameters of step~(3).
+
+\emph{Step 1: Decomposition.} If $\cB_0$ occurs and $\cB_t$ does not, then $\cB_{s-1}\cap\cB_s^c$ occurs for some $1\le s\le t$. On the event $\cB_t\cap\{M_t>H_*(t)h\}$, which is determined by $\xi_1,\ldots,\xi_{d-t}$, the conditional probability of~$\cB_0$ is at most $1-\delta_0$ by Lemma~\ref{lem:survive}. Therefore
+\begin{equation*}
+ \Prob\bigl(\abs{U_0-z}\le h\bigr)\le\Prob\bigl(M_t\le H_*(t)h\bigr)+(1-\delta_0)\,\Prob(\cB_t)+\sum_{s=1}^t\Prob\bigl(\cB_{s-1}\cap\cB_s^c\bigr)\,.
+\end{equation*}
+By Lemma~\ref{lem:few}, with $G_{d,s}$ denoting the quantity~\eqref{eq:defG} for the laws given there,
+\begin{equation}\label{eq:recur}
+ \Prob\bigl(\abs{U_0-z}\le h\bigr)\le\Prob\bigl(M_t\le H_*(t)h\bigr)+(1-\delta_0)(1+\eta)\,G_{d,t}(\Omega h)+\eta\sum_{s=1}^tG_{d,s}(\Omega h)\,.
+\end{equation}
+The inequality~\eqref{eq:recur} has the same structure as the recursive bound of~\cite[Theorem~2.2]{HKS}.
+
+\emph{Step 2: The terms that do not depend on~$h$.} By the induction hypothesis, Lemmas~\ref{lem:move} and~\ref{lem:norm-t} apply. Since $k\le\lambda$ and $s\le t$, Lemma~\ref{lem:move} gives $G_{d,s}(\Omega h)\le(B+L)e^{-k(d-t)}+L^sD^{d-s}\Omega^ah^a$ for $1\le s\le t$. Together with~\eqref{eq:Pt}, the part of the right side of~\eqref{eq:recur} that does not depend on~$h$ is at most
+\begin{equation*}
+ \bigl(\sigma_t+\omega e^{kt}\bigr)(B+L)e^{-kd}\le\Bigl(1-\frac{7\delta_0}{16}\Bigr)(B+L)e^{-kd}\le Be^{-kd}\,,
+\end{equation*}
+where the last inequality is the condition $B\ge16L/(7\delta_0)$. This is the step that makes the induction close: the survival probability~$\delta_0$ and the small factors $\sigma_t$ and~$\eta$ leave room for the loss~$e^{kt}$ incurred by applying the induction hypothesis at order $d-t$ instead of~$d$.
+
+\emph{Step 3: The coefficient of~$h^a$.} By~\eqref{eq:Pt}, the first term of~\eqref{eq:recur} contributes at most $\Lambda_tH_*(t)^aD^{d-t-1}h^a$. The other terms contribute at most $\omega L^t\Omega^aD^{d-1}h^a$, because $s\ge1$ and $L,D\ge1$. Since $\omega\le1$, the total coefficient of~$h^a$ is at most $(\Lambda_tH_*(t)^a+L^t\Omega^a)D^{d-1}\le D^d$. This completes the induction.
+\end{proof}
+
+\section{The number of distinct permanents}\label{sec:range}
+
+This section does not use the estimates of Sections~\ref{sec:linear}--\ref{sec:completion}, except for one application of Theorem~\ref{thm:main} in Corollary~\ref{cor:separated}. We prove Theorem~\ref{thm:range}, illustrate it for $n=3$, and report the number of distinct permanents of $n\times n$ sign matrices for $n\le12$.
+
+Fix $n\ge1$ and a set $D\subseteq[n]^2$ of \emph{free positions}. Let $\mathcal M(D)$ be the set of $n\times n$ sign matrices~$A$ with $A_{ij}=1$ for all $(i,j)\notin D$, and let
+\begin{equation*}
+ \ran(D)=\{\per A:A\in\mathcal M(D)\}\,.
+\end{equation*}
+Thus $F_n=\ran([n]^2)$ is the set of permanents of all $n\times n$ sign matrices, and $a_n=\abs{F_n}$.
+
+\subsection{Weights of a binary code}
+
+Let $\F_2$ be the field with two elements and $\F_2^{S_n}$ the space of functions from~$S_n$ to~$\F_2$, that is, of binary words of length~$n!$ with coordinates indexed by permutations. The \emph{weight} $\wt(w)$ of a word~$w$ is the number of $\pi\in S_n$ with $w(\pi)=1$. For $(i,j)\in[n]^2$ let $f_{ij}\in\F_2^{S_n}$ be the indicator function of the set $\{\pi:\pi(i)=j\}$, and let
+\begin{equation*}
+ \cC(D)=\operatorname{span}_{\F_2}\{f_{ij}:(i,j)\in D\}\,.
+\end{equation*}
+
+\begin{proposition}\label{prop:code}
+For every $n\ge1$ and $D\subseteq[n]^2$,
+\begin{equation}\label{eq:code}
+ \ran(D)=\bigl\{n!-2\wt(w):w\in \cC(D)\bigr\}\,.
+\end{equation}
+Moreover, if $A$ is uniformly distributed on~$\mathcal M(D)$, then for every integer~$k$,
+\begin{equation}\label{eq:weight-law}
+ \Prob\bigl(\per A=n!-2k\bigr)=\frac{\abs{\{w\in \cC(D):\wt(w)=k\}}}{\abs{\cC(D)}}\,.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $x=(x_{ij})\in\F_2^D$ let $A(x)\in\mathcal M(D)$ be the matrix with entries $(-1)^{x_{ij}}$ on~$D$, and let $w_x=\sum_{(i,j)\in D}x_{ij}f_{ij}$. For every $\pi\in S_n$ the product $\prod_iA(x)_{i,\pi(i)}$ equals $(-1)^{w_x(\pi)}$. Summing over~$\pi$ gives
+\begin{equation*}
+ \per A(x)=n!-2\wt(w_x)\,.
+\end{equation*}
+The map $x\mapsto w_x$ is linear and maps $\F_2^D$ onto~$\cC(D)$. This proves~\eqref{eq:code}, and~\eqref{eq:weight-law} follows because all fibres of a surjective linear map have the same size.
+\end{proof}
+
+In particular $\abs{\ran(D)}$ is the number of distinct weights of the code~$\cC(D)$, and the law of the permanent of a random sign matrix is the weight distribution of the code $\cC_n=\cC([n]^2)$, a code of length~$n!$ generated by the $n^2$ words~$f_{ij}$. In these terms Theorem~\ref{thm:main} is a statement about the weight distribution of~$\cC_n$: the proportion of words of~$\cC_n$ whose weight lies in a given interval of length $u\sqrt{n!}$ is at most $Cn^Cu^\alpha+Ce^{-cn}$.
+
+\begin{remark}\label{rem:dimension}
+The code~$\cC_n$ has dimension $(n-1)^2+1$. Indeed, let $n\ge2$ and let $x\in\F_2^{[n]^2}$ with $w_x=0$. Comparing two permutations that differ by a transposition gives $x_{ij}+x_{i'j'}=x_{ij'}+x_{i'j}$ for all $i\ne i'$ and $j\ne j'$, hence $x_{ij}=r_i+c_j$ for some $r,c\in\F_2^n$. For such~$x$ the word~$w_x$ is constant, equal to $\sum_ir_i+\sum_jc_j$. The solutions of $w_x=0$ therefore form a space of dimension $2n-2$, which leaves $n^2-(2n-2)$ for the dimension of~$\cC_n$. This reflects the invariance of the permanent under changing the signs of rows and columns an even number of times in total.
+\end{remark}
+
+\subsection{The Hankel determinant formula}
+
+Set $m_0(D)=1$. For $k\ge1$ let $m_k(D)$ be the number of ordered $k$-tuples $(\pi_1,\ldots,\pi_k)\in S_n^k$, repetitions allowed, such that for every $(i,j)\in D$ the number of indices~$\ell$ with $\pi_\ell(i)=j$ is even. For $D=[n]^2$ these are the $k$-tuples of permutation matrices whose sum has only even entries. For $r\ge0$ let
+\begin{equation*}
+ H_r(D)=\bigl(m_{i+j}(D)\bigr)_{0\le i,j\le r}
+\end{equation*}
+be the Hankel matrix of size $r+1$ built from these numbers.
+
+\begin{proposition}\label{prop:hankel}
+Let $n\ge1$, $D\subseteq[n]^2$ and $\varrho=\abs{\ran(D)}$. Then $\rank H_r(D)=\min\{r+1,\varrho\}$ for every $r\ge0$. In particular
+\begin{equation}\label{eq:hankel}
+ \abs{\ran(D)}=\min\{r\ge1:\det H_r(D)=0\}=\rank H_{n!}(D)\,,
+\end{equation}
+and the kernel of $H_\varrho(D)$ is spanned by the vector of coefficients, in increasing order of degree, of the polynomial $\prod_{y\in\ran(D)}(\tau-y)$.
+\end{proposition}
+
+\begin{proof}
+Let $A$ be uniformly distributed on~$\mathcal M(D)$ and $X=\per A$. Expanding~$X^k$ as a sum over $k$-tuples of permutations, the expectation of the term attached to $(\pi_1,\ldots,\pi_k)$ is one if every free entry occurs an even number of times in the product and zero otherwise. Hence
+\begin{equation}\label{eq:moments}
+ \E X^k=m_k(D)\qquad(k\ge0)\,.
+\end{equation}
+For $v=(v_0,\ldots,v_r)\in\R^{r+1}$ let $\phi_v(\tau)=\sum_{i=0}^rv_i\tau^i$. By~\eqref{eq:moments},
+\begin{equation*}
+ v^\top H_r(D)\,v=\E\,\phi_v(X)^2=\sum_{y\in\ran(D)}\Prob(X=y)\,\phi_v(y)^2\,,
+\end{equation*}
+and every $y\in\ran(D)$ has positive probability. Since $H_r(D)$ is positive semidefinite, its kernel consists of the vectors~$v$ for which $\phi_v$ vanishes on~$\ran(D)$. The polynomials of degree at most~$r$ vanishing on the $\varrho$ points of~$\ran(D)$ form a space of dimension $\max\{r+1-\varrho,0\}$, which for $r=\varrho$ is spanned by $\prod_{y\in\ran(D)}(\tau-y)$. This gives the rank and the kernel. For~\eqref{eq:hankel}, note that $\det H_r(D)\ne0$ exactly when $r+1\le\varrho$, and that $\varrho\le n!+1$ because the permanent is a sum of $n!$ signs.
+\end{proof}
+
+The proposition combines the combinatorial meaning~\eqref{eq:moments} of the moments with the description of a finitely supported measure by its Hankel matrices. In the language of codes, a tuple $(\pi_1,\ldots,\pi_k)$ is counted by~$m_k(D)$ exactly when the sum of the corresponding coordinate vectors of~$\F_2^{S_n}$ is orthogonal to the code~$\cC(D)$, so that~\eqref{eq:moments} expresses the power moments of the weight distribution of~$\cC(D)$ through its dual code. Relations between the weight distribution of a code and that of its dual go back to MacWilliams, and Pless~\cite{Ple63} derived from them identities for the power moments of a weight distribution; see \cite[Chapter~5]{MS77} for dual codes and weight distributions. Propositions~\ref{prop:code} and~\ref{prop:hankel}, applied with $D=[n]^2$, prove Theorem~\ref{thm:range}.
+
+The numbers~$m_k(D)$ can be computed without listing tuples. For $\pi\in S_n$ let $p_\pi\in\F_2^D$ be the restriction to~$D$ of the permutation matrix of~$\pi$, reduced modulo two, and for $\beta\in\F_2^D$ let $u_k(\beta)$ be the number of $k$-tuples with $p_{\pi_1}+\cdots+p_{\pi_k}=\beta$. Then
+\begin{equation}\label{eq:walk}
+ u_0(\beta)=\one_{\{\beta=0\}}\,,\qquad u_{k+1}(\beta)=\sum_{\pi\in S_n}u_k(\beta+p_\pi)\,,\qquad m_k(D)=u_k(0)\,.
+\end{equation}
+
+\subsection{An example: order three}
+
+Let $n=3$ and $D=[3]^2$. Each generator~$f_{ij}$ has weight two, and its two permutations differ by a transposition, so one is even and one is odd. Conversely, an even and an odd permutation of~$[3]$ agree at exactly one point. Thus the generators are the nine words of weight two supported on one even and one odd permutation. The sum of two such words with a common coordinate is a word of weight two supported on two permutations of the same parity. Hence $\cC_3$ contains all words of weight two, and it consists of all words of even weight and length six, in accordance with Remark~\ref{rem:dimension}.
+
+By Proposition~\ref{prop:code}, $F_3=\{-6,-2,2,6\}$, and the permanent of a random $3\times3$ sign matrix takes the values $6,2,-2,-6$ with probabilities proportional to the numbers $1,15,15,1$ of words of weight $0,2,4,6$. The odd moments vanish, and the first even moments are
+\begin{equation*}
+ (m_0,m_2,m_4,m_6,m_8)=(1,\,6,\,96,\,2976,\,105216)\,;
+\end{equation*}
+for instance $m_2=(2\cdot6^2+30\cdot2^2)/32=6$, the number of pairs of equal permutations. The matrix $H_3$ has determinant $518400$, and
+\begin{equation*}
+ H_4=\begin{pmatrix}
+ 1&0&6&0&96\\
+ 0&6&0&96&0\\
+ 6&0&96&0&2976\\
+ 0&96&0&2976&0\\
+ 96&0&2976&0&105216
+ \end{pmatrix}\,,\qquad
+ H_4\begin{pmatrix}144\\0\\-40\\0\\1\end{pmatrix}=0\,.
+\end{equation*}
+In accordance with Proposition~\ref{prop:hankel}, the first singular Hankel matrix is~$H_4$, and its kernel gives the polynomial $\tau^4-40\tau^2+144=(\tau^2-4)(\tau^2-36)$, whose roots are the four permanents.
+
+\subsection{Divisibility and small orders}
+
+The permanents of sign matrices of a given order lie in a single residue class modulo a large power of two. Kr\"auter and Seifter~\cite{KS83} proved that the permanent of an $n\times n$ sign matrix is divisible by $2^{\,n-\lfloor\log_2(n+1)\rfloor}$. A short combinatorial proof was given by Budrevich, Guterman and Taranin~\cite{BGT16}, who also showed that the bound of Kr\"auter and Seifter is best possible for generic sign matrices~\cite{BGT18}; see also the survey~\cite{CWan05}. When $n+1$ is a power of two the permanent does not vanish, as was shown independently by Simion and Schmidt~\cite{SS83} and by Kr\"auter and Seifter~\cite{KS83}. For all other~$n$ there is an $n\times n$ sign matrix with permanent zero. As recounted in~\cite{Wan05}, Wang~\cite{Wan74} proved this for $n>1$ with $n\not\equiv3\pmod4$, and the remaining cases are due to Teichert, whose unpublished proof is reproduced in~\cite{Kra93}; a proof along the same lines is given in \cite[Theorem~1]{Wan05}. The following lemma states the divisibility and the nonvanishing in the form in which we use them. Neither assertion is new, and the expansion~\eqref{eq:rook} on which the proof rests is the one used in~\cite{BGT16}. We include the short proof because the same expansion shows that the modulus in~\eqref{eq:grid} cannot be increased; compare~\cite{BGT18}.
+
+\begin{lemma}\label{lem:grid}
+For every $n\times n$ sign matrix~$A$,
+\begin{equation}\label{eq:grid}
+ \per A\equiv n!\pmod{2^{\,n-\lfloor\log_2n\rfloor}}\,,
+\end{equation}
+and $2^{\,n-\lfloor\log_2n\rfloor}$ is the greatest common divisor of the differences of the elements of~$F_n$. Consequently $a_n\le2\,n!/2^{\,n-\lfloor\log_2n\rfloor}+1$, and $\per A\ne0$ whenever $n+1$ is a power of two.
+\end{lemma}
+
+\begin{proof}
+Let $r_j(A)$ be the number of sets of~$j$ entries of~$A$ equal to~$-1$, no two of them in the same row or column, with $r_0(A)=1$. Writing each entry $-1$ as $1-2$ and expanding the products in the definition of the permanent, a choice of~$j$ factors~$-2$ in distinct rows and columns extends to $(n-j)!$ permutations. Hence
+\begin{equation}\label{eq:rook}
+ \per A=\sum_{j=0}^nc_j\,r_j(A)\,,\qquad c_j=(-2)^j\,(n-j)!\,.
+\end{equation}
+For an integer $q\ge0$ let $s_2(q)$ be the number of ones in its binary expansion; the exponent of~$2$ in~$q!$ is $q-s_2(q)$. Thus the exponent of~$2$ in~$c_j$ is $n-s_2(n-j)$. For $1\le j\le n$ the integer $n-j$ is smaller than~$n$, so it has at most $\lfloor\log_2n\rfloor+1$ binary digits, and they are not all equal to one, since $2^{\lfloor\log_2n\rfloor+1}-1\ge n$. Hence $s_2(n-j)\le\lfloor\log_2n\rfloor$, every $c_j$ with $j\ge1$ is divisible by $2^{\,n-\lfloor\log_2n\rfloor}$, and $c_0=n!$. This proves~\eqref{eq:grid}.
+
+Let $g$ be the greatest common divisor of the differences of the elements of~$F_n$. By~\eqref{eq:rook}, every such difference is an integer combination of $c_1,\ldots,c_n$. Conversely, for $0\le i\le n$ let $p_i$ be the permanent of the matrix whose first $i$ diagonal entries are~$-1$ and whose other entries are~$1$. For this matrix $r_j=\binom ij$, so $p_i-p_0=c_i+\sum_{j=1}^{i-1}\binom ijc_j$, and induction on~$i$ shows that $g$ divides~$c_i$ for all $1\le i\le n$. Hence $g=\gcd(c_1,\ldots,c_n)$, which is a power of two because $c_n=(-2)^n$. By the computation above, $g=2^{n-s}$, where $s$ is the largest value of $s_2(q)$ for $0\le q\le n-1$. This value is $\lfloor\log_2n\rfloor$, attained at $q=2^{\lfloor\log_2n\rfloor}-1$.
+
+The bound for~$a_n$ counts the integers of absolute value at most~$n!$ in the residue class~\eqref{eq:grid}. Finally, if $n+1=2^\ell$, then the exponent of~$2$ in~$n!$ is $n-\ell$, while $n-\lfloor\log_2n\rfloor=n-\ell+1$, so $n!$ is not divisible by $2^{\,n-\lfloor\log_2n\rfloor}$ and~\eqref{eq:grid} excludes $\per A=0$.
+\end{proof}
+
+Lemma~\ref{lem:grid} bounds the least positive element of~$F_n$ from below by the least positive integer in the class~\eqref{eq:grid}. Whether the two numbers are equal for every~$n$ is the conjecture of Kr\"auter (Conjecture~\ref{conj:krauter}).
+
+Table~\ref{tab:an} lists $a_n$ for $n\le12$, together with the bound of Lemma~\ref{lem:grid}. In this range the bound is attained only for $n\le3$, and the ratio of $a_n$ to the bound decreases with~$n$.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}l|rrrrrrrrrrrr@{}}
+$n$ & 1&2&3&4&5&6&7&8&9&10&11&12\\ \hline
+$a_n$ & 2&3&4&9&15&31&72&315&1011&3865&16969&88363\\
+bound & 2&3&4&13&31&91&316&2521&11341&56701&311851&1871101
+\end{tabular}
+\caption{The number $a_n$ of distinct permanents of $n\times n$ sign matrices, obtained by exhaustive computer enumeration, and the upper bound $2\,n!/2^{\,n-\lfloor\log_2n\rfloor}+1$ of Lemma~\ref{lem:grid}.}\label{tab:an}
+\end{table}
+
+The values in the table were computed as follows. Changing the sign of one row changes the sign of the permanent, so it suffices to determine the set of absolute values. The enumeration fills in the matrix row by row and maintains the permanents $\per A[k;S]$ of all $k\times k$ submatrices on the first $k$ rows, which satisfy the expansion $\per A[k;S]=\sum_{j\in S}A_{kj}\per A[k-1;S\setminus\{j\}]$. Partial matrices that differ by permutations or sign changes of rows and columns are identified. For $n\le7$ the enumeration is complete. For $8\le n\le12$ a partial matrix with $k$ rows is discarded when the bound
+\begin{equation*}
+ \abs{\per A}\le(n-k)!\sum_{\abs S=k}\bigl\lvert\per A[k;S]\bigr\rvert\,,
+\end{equation*}
+which follows from the Laplace expansion along the first $k$ rows, is smaller than a threshold~$\vartheta_n$, where
+\begin{equation*}
+ (\vartheta_8,\ldots,\vartheta_{12})=(2048,\ 14912,\ 115328,\ 1231360,\ 13368832)\,.
+\end{equation*}
+Every permanent of absolute value at least~$\vartheta_n$ is still found. The values found below~$\vartheta_n$ turn out to be all the nonnegative multiples of $2^{\,n-\lfloor\log_2n\rfloor}$ below~$\vartheta_n$, so by Lemma~\ref{lem:grid} the list of values is complete. For $n\le6$ we also computed~$a_n$ from~\eqref{eq:hankel}, with the moments obtained from the recursion~\eqref{eq:walk} in exact integer arithmetic, and found the same values.
+
+\subsection{Lower bounds}
+
+By \cite[Corollary~1.3]{HKS}, there is an absolute constant $c>0$ with $a_n\ge e^{cn}$ for all~$n$. Theorem~\ref{thm:main} shows in addition that the elements of~$F_n$ do not cluster.
+
+\begin{corollary}\label{cor:separated}
+Let $c,\alpha,C$ be the constants of Theorem~\ref{thm:main}. For all $n\ge1$ and $u\ge0$, the set~$F_n$ contains at least $\bigl(Cn^Cu^\alpha+Ce^{-cn}\bigr)^{-1}$ elements whose pairwise distances exceed $u\sqrt{n!}$. In particular, there are absolute constants $c_1,c_2>0$ such that $F_n$ contains at least $e^{c_1n}$ elements with pairwise distances greater than $e^{-c_2n}\sqrt{n!}$.
+\end{corollary}
+
+\begin{proof}
+Let $S\subseteq F_n$ be a maximal subset whose pairwise distances exceed $u\sqrt{n!}$. Every element of~$F_n$ lies within $u\sqrt{n!}$ of an element of~$S$, so
+\begin{equation*}
+ 1=\Prob\bigl(\per A_n\in F_n\bigr)\le\sum_{y\in S}\Prob\bigl(\abs{\per A_n-y}\le u\sqrt{n!}\bigr)\le\abs S\,\bigl(Cn^Cu^\alpha+Ce^{-cn}\bigr)\,.
+\end{equation*}
+For the second assertion take $u=e^{-n}$. The first assertion then gives at least $C_1^{-1}e^{c_3n}$ elements with pairwise distances greater than $e^{-n}\sqrt{n!}$, for absolute constants $c_3>0$ and~$C_1$. This proves the claim with $c_1=c_3/2$ and $c_2=1$ for all $n\ge n_0$, where $n_0$ is an absolute constant. For $n<n_0$ we use the two elements $\pm n!$ of~$F_n$ and decrease~$c_1$ so that $e^{c_1n_0}\le2$.
+\end{proof}
+
+In the other direction, Lemma~\ref{lem:grid} gives $a_n\le n!+1$. We do not know the order of magnitude of~$\log a_n$; see Section~\ref{sec:remarks}.
+
+\section{Concluding remarks and open problems}\label{sec:remarks}
+
+\paragraph{The exponent.}
+The proof of Theorem~\ref{thm:main} gives an explicit but small exponent~$\alpha$, and we have not tried to optimize it. For a real Gaussian matrix~$G_n$ the exponent is one: Koehler and Leung prove that $\sup_z\Prob(\abs{\per G_n-z}\le\varepsilon\sqrt{n!})\le Cn^{3/4}\varepsilon$ for all $\varepsilon>0$; see \cite[Theorem~1.1]{KL}. We do not know whether~\eqref{eq:main} holds with $\alpha=1$.
+
+\paragraph{Atoms.}
+At $u=0$, Theorem~\ref{thm:main} bounds the point probabilities of~$\per A_n$ by $Ce^{-cn}$, which is the theorem of Hunter, Kwan and Sauermann~\cite{HKS} for sign matrices. Vu conjectured that $\Prob(\per A_n=0)$ decays faster than exponentially; see \cite[Conjecture~6.12]{Vu20}. Any improvement of the term $Ce^{-cn}$ in~\eqref{eq:main}, and hence of the range of~$\delta$ in Corollary~\ref{cor:pacc}, requires a bound of this kind for all point probabilities. Our argument does not give one: the term $Be^{-kd}$ in the completion estimate comes from a recursion in which each step gains only a constant factor. In the other direction, the permanent takes at most $n!+1$ values, so its largest point probability is at least $1/(n!+1)=e^{-(1+o(1))n\log n}$.
+
+\paragraph{Other entries.}
+The theorem of~\cite{HKS} holds for matrices with arbitrary independent entries whose point probabilities are bounded away from one. The proof of Theorem~\ref{thm:main} uses special features of the sign law at several points. The most significant one is the inequality $\log\cos v\le-v^2/2-v^4/12$ in the proof of Lemma~\ref{lem:replace}, which reflects the negative fourth cumulant of a random sign and makes the comparison with Gaussian rows one-sided. It would be interesting to prove an analogue of Theorem~\ref{thm:main} for other entry laws with mean zero and variance one.
+
+\paragraph{The growth of the number of permanents.}
+The bounds discussed above for the number~$a_n$ of distinct permanents of $n\times n$ sign matrices are
+\begin{equation*}
+ e^{cn}\le a_n\le\frac{2\,n!}{2^{\,n-\lfloor\log_2n\rfloor}}+1\,,
+\end{equation*}
+by \cite[Corollary~1.3]{HKS} and Lemma~\ref{lem:grid}. Thus $\log a_n$ lies between a constant multiple of~$n$ and $(1+o(1))\,n\log n$. By Theorem~\ref{thm:range}, determining~$a_n$ amounts to counting the weights of the code~$\cC_n$. The ratios $a_n/a_{n-1}$ in Table~\ref{tab:an} increase for $9\le n\le12$, from about $3.2$ to about $5.2$. This is compatible with a growth of~$a_n$ faster than exponential, but the range of the table is too small to support a conjecture.
+
+\paragraph{The smallest positive permanent.}
+For $n\ge1$ let
+\begin{equation*}
+ D_n=2^{\,n-\lfloor\log_2(n+1)\rfloor}\,.
+\end{equation*}
+This is the smallest positive integer in the residue class~\eqref{eq:grid}. Indeed, put $\ell=\lfloor\log_2n\rfloor$, and recall that the exponent of~$2$ in~$n!$ is $n-s_2(n)$, where $s_2(n)$ is the number of ones in the binary expansion of~$n$. If $n+1$ is not a power of two, then $\lfloor\log_2(n+1)\rfloor=\ell$ and $s_2(n)\le\ell$, so $n!$ is divisible by $2^{\,n-\ell}$ and the class~\eqref{eq:grid} consists of the multiples of $2^{\,n-\ell}=D_n$. If $n+1=2^{\ell+1}$, then $s_2(n)=\ell+1$, and the class consists of the odd multiples of $2^{\,n-\ell-1}=D_n$. By Lemma~\ref{lem:grid}, every positive permanent of an $n\times n$ sign matrix is therefore at least~$D_n$, which is the theorem of Kr\"auter and Seifter~\cite{KS83}.
+
+\begin{conjecture}[Kr\"auter]\label{conj:krauter}
+For every $n\ge1$ there is an $n\times n$ sign matrix with permanent~$D_n$. Equivalently, the smallest positive permanent of an $n\times n$ sign matrix is $2^{\,n-\lfloor\log_2(n+1)\rfloor}$.
+\end{conjecture}
+
+For $n=2^k-1$ the conjecture is stated in Kr\"auter's survey~\cite{Kra83}. In the general form it is listed as Conjecture~36 in Minc's catalogue of conjectures and problems on permanents~\cite{Min87}, according to~\cite{Wan05}, and the survey~\cite{CWan05} attributes it to Kr\"auter's report~\cite{Kra85}. Wanless~\cite{Wan05} verified the conjecture for $n\le20$ by exhibiting Toeplitz matrices with the required permanents, and it is listed as open in~\cite{CWan05} and in~\cite{IR}. For $8\le n\le12$ it can also be read off from the enumeration described in Section~\ref{sec:range}, which finds every nonnegative element of the class~\eqref{eq:grid} below~$\vartheta_n$ as a permanent. A different conjecture of Kr\"auter, on the largest absolute value of the permanent of a sign matrix of given rank, was proved by Budrevich and Guterman~\cite{BG19}.
+
+In the terms of Theorem~\ref{thm:range}, Conjecture~\ref{conj:krauter} asserts that the code~$\cC_n$ contains a word of weight $(n!-D_n)/2$. The matrices in question are rare: by~\eqref{eq:hks}, the proportion of $n\times n$ sign matrices whose permanent is $D_n$ or~$-D_n$ is at most $2e^{-cn}$.
+
+\appendix
+
+\section{The Gaussian input}\label{app:gauss}
+
+In this appendix we prove Lemma~\ref{lem:gauss}. The argument is due to Koehler and Leung: the inequality~\eqref{eq:compress} below is the real case of \cite[Proposition~3.5]{KL}, and the induction that follows is the real case of \cite[Theorem~3.6]{KL}. We give a direct proof of~\eqref{eq:compress} by a Gaussian computation.
+
+For $m\ge1$ let $M$ be an $(m-1)\times m$ random matrix with independent standard Gaussian entries, and let $C_m\in\R^m$ be the vector whose $j$th entry is the permanent of the matrix obtained from~$M$ by deleting its $j$th column. For $m=1$ the matrix~$M$ is empty and $C_1=(1)$. Expanding the permanent along the last row shows that for every $x\in\R^m$,
+\begin{equation}\label{eq:cofactor}
+ \langle C_m,x\rangle=\per\begin{pmatrix}M\\x\end{pmatrix}\,,
+\end{equation}
+the permanent of the $m\times m$ matrix obtained by appending the row~$x$ to~$M$. For $z\in\R^m$ and $t\ge0$ put
+\begin{equation*}
+ \varphi_m(z)=\E\exp\bigl(i\langle z,C_m\rangle\bigr)\,,\qquad\Psi_m(t)=\E\exp\Bigl(-\frac{t^2\norm{C_m}^2}{2}\Bigr)\,.
+\end{equation*}
+
+\begin{lemma}\label{lem:compress}
+Let $m\ge2$. The function~$\varphi_m$ is real, and for every $z\in\R^m$,
+\begin{equation}\label{eq:compress}
+ \varphi_m(z)\le\varphi_m\bigl(\norm z\,e_1\bigr)\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $m\ge2$, the matrix~$M$ has at least one row, and changing the sign of its first row changes the sign of~$C_m$. Hence $C_m$ and~$-C_m$ have the same law and $\varphi_m$ is real. Permuting the columns of~$M$ permutes the entries of~$C_m$, so $\varphi_m$ is invariant under permutations of the coordinates of~$z$. It therefore suffices to prove that for all $a,b\in\R$ and $z'\in\R^{m-2}$,
+\begin{equation}\label{eq:two-coord}
+ \varphi_m(a,b,z')\le\varphi_m\bigl(\sqrt{a^2+b^2},0,z'\bigr)\,;
+\end{equation}
+applying~\eqref{eq:two-coord} and the invariance $m-1$ times moves the whole norm of~$z$ to the first coordinate.
+
+Let $X,Y\in\R^{m-1}$ be the first two columns of~$M$ and let $R$ be the $(m-1)\times(m-2)$ matrix formed by the other columns. By~\eqref{eq:cofactor}, $\langle z,C_m\rangle$ is the permanent of the matrix with rows $(X_i,Y_i,R_i)$ for $1\le i\le m-1$, where $R_i$ is the $i$th row of~$R$, and with last row $(a,b,z')$. We sort the terms of this permanent according to the rows in which they use the first two columns. Let $Q$ be the symmetric matrix of size $m-1$ with zero diagonal whose entry $Q_{ii'}$, for $i\ne i'$, is the permanent of the matrix obtained from~$R$ by appending the row~$z'$ and deleting the rows $i$ and~$i'$. Let $v\in\R^{m-1}$ be the vector whose $i$th entry is the permanent of~$R$ with its $i$th row deleted. Then
+\begin{equation}\label{eq:two-col}
+ \langle z,C_m\rangle=X^\top QY+a\,\langle v,Y\rangle+b\,\langle v,X\rangle\,,
+\end{equation}
+where the three terms collect the permutations that use the last row in neither, in the first, or in the second of the two columns. For $m=2$ we have $Q=0$ and $v=(1)$. The matrix~$Q$ and the vector~$v$ are functions of~$R$, they do not depend on $a$ and~$b$, and $X$, $Y$, $R$ are independent.
+
+We condition on~$R$. Let $\lambda_1,\ldots,\lambda_{m-1}$ be the eigenvalues of~$Q$, let $u_1,\ldots,u_{m-1}$ be an orthonormal basis of eigenvectors, and put $w_k=\langle u_k,v\rangle$. The variables $x_k=\langle u_k,X\rangle$ and $y_k=\langle u_k,Y\rangle$ are independent standard Gaussian variables, and the right side of~\eqref{eq:two-col} equals $\sum_k(\lambda_kx_ky_k+aw_ky_k+bw_kx_k)$. For real numbers $\lambda,w$ and independent standard Gaussian variables $x,y$, integrating first over~$y$ and then over~$x$ gives
+\begin{align*}
+ \E\exp\bigl(i(\lambda xy+awy+bwx)\bigr)&=\E\exp\Bigl(ibwx-\frac{(\lambda x+aw)^2}{2}\Bigr)\\
+ &=\frac{1}{\sqrt{1+\lambda^2}}\exp\Bigl(-\frac{(a^2+b^2)w^2}{2(1+\lambda^2)}-\frac{i\lambda abw^2}{1+\lambda^2}\Bigr)\,.
+\end{align*}
+Hence the conditional expectation $\Phi_R(a,b)=\E[\exp(i\langle z,C_m\rangle)\mid R]$ satisfies
+\begin{equation*}
+ \abs{\Phi_R(a,b)}=\prod_{k=1}^{m-1}\frac{1}{\sqrt{1+\lambda_k^2}}\exp\Bigl(-\frac{(a^2+b^2)w_k^2}{2(1+\lambda_k^2)}\Bigr)=\Phi_R\bigl(\sqrt{a^2+b^2},0\bigr)\,.
+\end{equation*}
+Taking expectations, $\varphi_m(a,b,z')\le\E\abs{\Phi_R(a,b)}=\varphi_m(\sqrt{a^2+b^2},0,z')$, which is~\eqref{eq:two-coord}.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:gauss}]
+\emph{Step 1: A recursion for~$\Psi_m$.} We have $\Psi_1(t)=e^{-t^2/2}$. Let $m\ge2$ and let $g$ be a standard Gaussian vector in~$\R^m$, independent of~$M$. Integrating over~$g$ first gives $\Psi_m(t)=\E\exp(it\langle g,C_m\rangle)=\E\varphi_m(tg)$, and Lemma~\ref{lem:compress} gives $\Psi_m(t)\le\E\varphi_m(t\norm ge_1)$. The first entry of~$C_m$ is the permanent of an $(m-1)\times(m-1)$ matrix with independent standard Gaussian entries. By~\eqref{eq:cofactor} with $m-1$ in place of~$m$, conditionally on the first $m-2$ rows of this matrix its permanent is a centred Gaussian variable with variance $\norm{C_{m-1}}^2$, so $\varphi_m(se_1)=\Psi_{m-1}(\abs s)$ for $s\in\R$. Therefore
+\begin{equation}\label{eq:Psi-rec}
+ \Psi_m(t)\le\E\,\Psi_{m-1}\bigl(t\norm{g_m}\bigr)\qquad(m\ge2,\ t\ge0)\,,
+\end{equation}
+where $g_m$ denotes a standard Gaussian vector in~$\R^m$. Let $g_2,\ldots,g_n$ be independent, with $g_j$ a standard Gaussian vector in~$\R^j$. Iterating~\eqref{eq:Psi-rec} from $m=n$ down to $m=2$ gives
+\begin{equation}\label{eq:Psi-n}
+ \Psi_n(t)\le\E\exp\Bigl(-\frac{t^2}{2}\prod_{j=2}^n\norm{g_j}^2\Bigr)\qquad(t\ge0)\,.
+\end{equation}
+
+\emph{Step 2: Negative moments.} Let $0<p'<1$ and $c_{p'}^{-1}=\int_0^\infty y^{p'-1}e^{-y^2/2}\,dy$. For every $y\ge0$ we have $c_{p'}\int_0^\infty t^{p'-1}e^{-t^2y^2/2}\,dt=y^{-p'}$, where both sides are infinite if $y=0$. Applying this identity with $y=\norm{C_n}$ and with $y=\prod_{j=2}^n\norm{g_j}$, we obtain from~\eqref{eq:Psi-n} and the independence of the vectors~$g_j$
+\begin{equation*}
+ \E\norm{C_n}^{-p'}=c_{p'}\int_0^\infty t^{p'-1}\Psi_n(t)\,dt\le\prod_{j=2}^n\E\norm{g_j}^{-p'}\,.
+\end{equation*}
+By~\eqref{eq:cofactor}, conditionally on its first $n-1$ rows, $\per G_n$ is a centred Gaussian variable with variance $\norm{C_n}^2$. Writing $g_1$ for a standard Gaussian variable, we conclude that
+\begin{equation}\label{eq:per-det}
+ \E\abs{\per G_n}^{-p'}=\E\abs{g_1}^{-p'}\,\E\norm{C_n}^{-p'}\le\prod_{j=1}^n\E\norm{g_j}^{-p'}\,.
+\end{equation}
+
+\emph{Step 3: The product.} The first two factors in~\eqref{eq:per-det} are finite because $p'<1$. For $j\ge3$ we have $\E\norm{g_j}^{-2}=1/(j-2)$, and Jensen's inequality gives $\E\norm{g_j}^{-p'}\le(j-2)^{-p'/2}$. Since $\prod_{j=3}^nj/(j-2)=n(n-1)/2$, we get for $n\ge2$
+\begin{equation*}
+ (n!)^{p'/2}\prod_{j=1}^n\E\norm{g_j}^{-p'}\le2^{p'/2}\,\E\abs{g_1}^{-p'}\,\E\norm{g_2}^{-p'}\prod_{j=3}^n\Bigl(\frac{j}{j-2}\Bigr)^{p'/2}\le C_{p'}\,n^{p'}\,,
+\end{equation*}
+and for $n=1$ the left side is $\E\abs{g_1}^{-p'}$. Together with~\eqref{eq:per-det} this proves~\eqref{eq:gauss}.
+\end{proof}
+
+The product on the right of~\eqref{eq:per-det} equals $\E\abs{\det G_n}^{-p'}$, because $\abs{\det G_n}$ has the law of $\prod_{j=1}^n\norm{g_j}$; see \cite[Proposition~2.1]{KL}. In this form,~\eqref{eq:Psi-n} and~\eqref{eq:per-det} compare the permanent of a Gaussian matrix with its determinant, which is the point of view of~\cite{KL}.
+
+\begin{thebibliography}{99}
+
+\bibitem{AA13}
+S.~Aaronson and A.~Arkhipov, \emph{The computational complexity of linear optics}, Theory Comput. \textbf{9} (2013), 143--252.
+
+\bibitem{BLM}
+S.~Boucheron, G.~Lugosi, and P.~Massart, \emph{Concentration inequalities: A nonasymptotic theory of independence}, Oxford University Press, Oxford, 2013.
+
+\bibitem{BDFH25}
+A.~Bouland, I.~Datta, B.~Fefferman, and F.~Hern\'andez, \emph{Exponential improvements to the average-case hardness of BosonSampling}, 2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 2025, pp.~912--933, arXiv:2411.04566.
+
+\bibitem{BN65}
+R.~A. Brualdi and M.~Newman, \emph{Some theorems on the permanent}, J. Res. Nat. Bur. Standards Sect. B \textbf{69B} (1965), 159--163.
+
+\bibitem{BG19}
+M.~V. Budrevich and A.~E. Guterman, \emph{Kr\"auter conjecture on permanents is true}, J. Combin. Theory Ser. A \textbf{162} (2019), 306--343.
+
+\bibitem{BGT16}
+M.~V. Budrevich, A.~E. Guterman, and K.~A. Taranin, \emph{On the divisibility of permanents for $(\pm1)$-matrices}, J. Math. Sci. (N.Y.) \textbf{216} (2016), no.~6, 738--745.
+
+\bibitem{BGT18}
+M.~V. Budrevich, A.~E. Guterman, and K.~A. Taranin, \emph{On the Kr\"auter--Seifter theorem on permanent divisibility}, J. Math. Sci. (N.Y.) \textbf{232} (2018), no.~6, 760--767.
+
+\bibitem{CW01}
+A.~Carbery and J.~Wright, \emph{Distributional and $L^q$ norm inequalities for polynomials over convex bodies in $\mathbb R^n$}, Math. Res. Lett. \textbf{8} (2001), no.~3, 233--248.
+
+\bibitem{Che26}
+Y.~Chen, \emph{An exponential lower bound for the permanent of random Bernoulli matrix}, preprint, 2026, arXiv:2608.26707.
+
+\bibitem{CWan05}
+G.-S. Cheon and I.~M. Wanless, \emph{An update on Minc's survey of open problems involving permanents}, Linear Algebra Appl. \textbf{403} (2005), 314--342.
+
+\bibitem{Ess66}
+C.~G. Esseen, \emph{On the Kolmogorov--Rogozin inequality for the concentration function}, Z. Wahrscheinlichkeitstheorie und Verw. Gebiete \textbf{5} (1966), no.~3, 210--216.
+
+\bibitem{GT18}
+A.~E. Guterman and K.~A. Taranin, \emph{On the values of the permanent of $(0,1)$-matrices}, Linear Algebra Appl. \textbf{552} (2018), 256--276.
+
+\bibitem{Hal77}
+G.~Hal\'asz, \emph{Estimates for the concentration function of combinatorial number theory and probability}, Period. Math. Hungar. \textbf{8} (1977), no.~3-4, 197--211.
+
+\bibitem{HKS}
+Z.~Hunter, M.~Kwan, and L.~Sauermann, \emph{Exponential anticoncentration of the permanent}, preprint, 2025, arXiv:2509.22577.
+
+\bibitem{HKSff}
+Z.~Hunter, M.~Kwan, and L.~Sauermann, \emph{Permanents of random matrices over finite fields}, preprint, 2026, arXiv:2603.15856.
+
+\bibitem{IR}
+D.~Ingram and A.~Razborov, \emph{On the range of the permanent of $(\pm1)$-matrices}, Linear Algebra Appl. \textbf{743} (2026), 271--285, arXiv:2507.09433.
+
+\bibitem{Kes69}
+H.~Kesten, \emph{A sharper form of the Doeblin--L\'evy--Kolmogorov--Rogozin inequality for concentration functions}, Math. Scand. \textbf{25} (1969), 133--144.
+
+\bibitem{KL}
+F.~Koehler and P.~K. Leung, \emph{Anticoncentration of the permanent in Ginibre ensembles}, preprint, 2026, arXiv:2607.20329.
+
+\bibitem{Kra83}
+A.~R. Kr\"auter, \emph{Permanenten -- ein kurzer \"Uberblick}, S\'em. Lothar. Combin. \textbf{9} (1983), Art.~B09b, 34~pp.
+
+\bibitem{Kra85}
+A.~R. Kr\"auter, \emph{Recent results on permanents of $(1,-1)$ matrices}, Ber. Math.-Statist. Sekt. Forschungsgesellsch. Joanneum Graz \textbf{249} (1985), 1--25.
+
+\bibitem{Kra93}
+A.~R. Kr\"auter, \emph{Permanents of $(1,-1)$-matrices}, Proceedings of the Topology and Geometry Research Center, vol.~4, Kyungpook National University, 1993, pp.~151--204.
+
+\bibitem{KS83}
+A.~R. Kr\"auter and N.~Seifter, \emph{On some questions concerning permanents of $(1,-1)$-matrices}, Israel J. Math. \textbf{45} (1983), no.~1, 53--62.
+
+\bibitem{KS22}
+M.~Kwan and L.~Sauermann, \emph{On the permanent of a random symmetric matrix}, Selecta Math. (N.S.) \textbf{28} (2022), no.~1, Paper No.~15, 29~pp.
+
+\bibitem{LM22}
+P.~H. Lundow and K.~Markstr\"om, \emph{Efficient computation of permanents, with applications to boson sampling and random matrices}, J. Comput. Phys. \textbf{455} (2022), Paper No.~110990.
+
+\bibitem{MS77}
+F.~J. MacWilliams and N.~J.~A. Sloane, \emph{The theory of error-correcting codes}, Parts~I and~II, North-Holland Mathematical Library, vol.~16, North-Holland, Amsterdam--New York--Oxford, 1977.
+
+\bibitem{MNV16}
+R.~Meka, O.~Nguyen, and V.~Vu, \emph{Anti-concentration for polynomials of independent random variables}, Theory Comput. \textbf{12} (2016), Paper No.~11, 17~pp.
+
+\bibitem{MCLY26}
+F.~Meng, B.~Cheng, J.~Li, and M.-H. Yung, \emph{Weak permanent anti-concentration for random Gaussian matrices in boson sampling}, preprint, 2026, arXiv:2607.22088.
+
+\bibitem{Min87}
+H.~Minc, \emph{Theory of permanents 1982--1985}, Linear and Multilinear Algebra \textbf{21} (1987), no.~2, 109--148.
+
+\bibitem{Nez21}
+S.~Nezami, \emph{Permanent of random matrices from representation theory: moments, numerics, concentration, and comments on hardness of boson-sampling}, preprint, 2021, arXiv:2104.06423.
+
+\bibitem{Pan26}
+P.~Pant, \emph{Anticoncentration of complex Gaussian hafnians}, preprint, 2026, arXiv:2609.35019.
+
+\bibitem{Ple63}
+V.~Pless, \emph{Power moment identities on weight distributions in error correcting codes}, Information and Control \textbf{6} (1963), no.~2, 147--152.
+
+\bibitem{SS83}
+R.~Simion and F.~W. Schmidt, \emph{On $(+1,-1)$-matrices with vanishing permanent}, Discrete Math. \textbf{46} (1983), no.~1, 107--108.
+
+\bibitem{SYZ26}
+S.~Sun, Y.~Yang, and J.~Zeng, \emph{Asymptotic uniformity of permanents of random matrices over finite fields of odd characteristic}, preprint, 2026, arXiv:2608.06391.
+
+\bibitem{Tao10}
+T.~Tao, answer to ``Anti-concentration bound for permanents of Gaussian matrices?'', MathOverflow, November 12, 2010, \url{https://mathoverflow.net/a/45847}.
+
+\bibitem{TV08}
+T.~Tao and V.~Vu, \emph{On the permanent of a random Bernoulli matrix}, unpublished note, 7~pp., April 2008, available at \url{https://terrytao.wordpress.com/wp-content/uploads/2008/04/permanent.pdf}.
+
+\bibitem{TV09}
+T.~Tao and V.~Vu, \emph{On the permanent of random Bernoulli matrices}, Adv. Math. \textbf{220} (2009), no.~3, 657--669.
+
+\bibitem{Vu20}
+V.~H. Vu, \emph{Recent progress in combinatorial random matrix theory}, Probab. Surv. \textbf{18} (2021), 179--200.
+
+\bibitem{Wan74}
+E.~T.~H. Wang, \emph{On permanents of $(1,-1)$-matrices}, Israel J. Math. \textbf{18} (1974), no.~4, 353--361.
+
+\bibitem{Wan05}
+I.~M. Wanless, \emph{Permanents of matrices of signed ones}, Linear Multilinear Algebra \textbf{53} (2005), no.~6, 427--433.
+
+\bibitem{Zha26a}
+H.~Zhao, \emph{Shifted anticoncentration for real Gram hafnians and symmetric Gaussian hafnians}, preprint, 2026, arXiv:2609.06526.
+
+\bibitem{Zha26b}
+H.~Zhao, \emph{Local anticoncentration for Gaussian boson sampling via conditional Wishart geometry}, preprint, 2026, arXiv:2610.00112.
+
+\end{thebibliography}
+
+\end{document}
